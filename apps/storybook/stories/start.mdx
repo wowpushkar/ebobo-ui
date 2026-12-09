@@ -1,0 +1,32 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Начало работы" />
+
+# Pushkar UI
+
+Дизайн-система для React-проектов. Компоненты Ant Design 6 оформлены в стиле Vega Neutral. На панели Storybook можно изменить цветовую схему и плотность.
+
+## Подключение
+
+```tsx
+import { Button, UiProvider } from "@pushkar/ui";
+import "@pushkar/ui/styles.css";
+
+export function App() {
+  return (
+    <UiProvider colorScheme="system" density="comfortable">
+      <Button onClick={() => console.log("saved")}>Сохранить</Button>
+    </UiProvider>
+  );
+}
+```
+
+Компоненты документированы в разделе «Компоненты». В разделе «Сценарии» есть список проектов с фильтрами и формой редактирования.
+
+## Токены
+
+Палитра, типографика, отступы и высоты контролов доступны из `@pushkar/tokens`. Для сайта без React можно подключить `@pushkar/tokens/styles.css` и выбрать тему атрибутом `data-pds-theme` со значением `light` или `dark`. Экспорт `@pushkar/tokens/tokens.json` содержит данные в формате DTCG.
+
+## MCP
+
+Storybook отдаёт каталог компонентов, документацию и примеры через `http://127.0.0.1:6006/mcp`. Например, агент может запросить описание `DataTable` и найти историю с фильтрами.

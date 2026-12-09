@@ -1,0 +1,24 @@
+{
+  "name": "@pushkar/storybook",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev --host 127.0.0.1 --port 6006 --disable-telemetry",
+    "build": "storybook build --disable-telemetry",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@pushkar/tokens": "workspace:*",
+    "@pushkar/ui": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "11.0.3",
+    "@storybook/addon-mcp": "11.0.3",
+    "@storybook/react-vite": "11.0.3",
+    "storybook": "11.0.3",
+    "vite": "8.4.2"
+  }
+}

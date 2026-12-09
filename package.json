@@ -1,0 +1,20 @@
+{
+  "name": "pushkar-design-system",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "pnpm --filter @pushkar/ui... build",
+    "pack:packages": "pnpm build && pnpm --filter @pushkar/ui... pack --pack-destination dist/releases",
+    "typecheck": "pnpm -r typecheck",
+    "storybook": "pnpm --filter @pushkar/storybook storybook",
+    "build-storybook": "pnpm --filter @pushkar/storybook build"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "~6.0.0"
+  }
+}
