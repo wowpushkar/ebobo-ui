@@ -1,6 +1,6 @@
-import { UiProvider } from "@pushkar/ui";
+import { UiProvider } from "@ebobo/ui";
 import type { Preview } from "@storybook/react-vite";
-import "@pushkar/ui/styles.css";
+import "@ebobo/ui/styles.css";
 import "./preview.css";
 
 const preview: Preview = {
@@ -34,7 +34,16 @@ const preview: Preview = {
   parameters: {
     layout: "fullscreen",
     controls: { expanded: true },
-    options: { storySort: { order: ["Начало работы", "Компоненты", "Сценарии"] } },
+    options: {
+      storySort: {
+        order: [
+          "Начало работы",
+          "Темизация", ["Руководство", "Песочница"],
+          "Токены", ["Подключение", "Цвета", "Типографика", "Отступы и радиусы", "Высоты контролов"],
+          "Компоненты", "Сценарии",
+        ],
+      },
+    },
   },
   decorators: [
     (Story, { globals }) => (

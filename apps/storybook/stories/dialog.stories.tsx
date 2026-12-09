@@ -1,4 +1,4 @@
-import { Button, Dialog, TextField } from "@pushkar/ui";
+import { Button, Dialog, TextField } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

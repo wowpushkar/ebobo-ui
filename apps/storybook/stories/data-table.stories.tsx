@@ -1,4 +1,4 @@
-import { DataTable, type DataTableColumns } from "@pushkar/ui";
+import { DataTable, type DataTableColumns } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

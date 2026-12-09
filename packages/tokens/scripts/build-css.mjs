@@ -23,10 +23,10 @@ function rgb(value) {
 
 const dimension = (value) => ({ value, unit: "px" });
 const css = [
-  rule(':root, [data-pds-theme="light"]', "light", "comfortable"),
-  rule('[data-pds-theme="dark"]', "dark", "comfortable"),
-  rule('[data-pds-theme="light"][data-pds-density="compact"]', "light", "compact"),
-  rule('[data-pds-theme="dark"][data-pds-density="compact"]', "dark", "compact"),
+  rule(':root, [data-ebobo-theme="light"]', "light", "comfortable"),
+  rule('[data-ebobo-theme="dark"]', "dark", "comfortable"),
+  rule('[data-ebobo-theme="light"][data-ebobo-density="compact"]', "light", "compact"),
+  rule('[data-ebobo-theme="dark"][data-ebobo-density="compact"]', "dark", "compact"),
 ].join("\n\n");
 
 const dtcg = {

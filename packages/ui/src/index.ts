@@ -13,3 +13,4 @@ export { Dialog, type DialogProps } from "./components/dialog.js";
 export { DateRangePicker, type DateRangePickerProps, type DateRange, type DateRangePreset } from "./components/date-range-picker.js";
 export { DataTable, type DataTableProps, type DataTableColumns } from "./components/data-table.js";
 export { Tree, type TreeProps, type TreeNode } from "./components/tree.js";
+export * from "./catalog.js";

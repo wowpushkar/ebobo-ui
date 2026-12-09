@@ -17,7 +17,7 @@ export function Switch({ label, id, onCheckedChange, ...props }: SwitchProps) {
   const switchId = id ?? generatedId;
 
   return (
-    <span className="pds-switch">
+    <span className="ebobo-switch">
       <AntSwitch {...props} id={switchId} onChange={onCheckedChange} />
       {label != null && <label htmlFor={switchId}>{label}</label>}
     </span>

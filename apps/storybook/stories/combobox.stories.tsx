@@ -1,4 +1,4 @@
-import { Combobox } from "@pushkar/ui";
+import { Combobox } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

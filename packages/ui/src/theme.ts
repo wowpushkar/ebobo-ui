@@ -1,7 +1,7 @@
 import { theme, type ThemeConfig } from "antd";
-import { colors, controlHeight, font, radius, space, type ColorScheme, type Density } from "@pushkar/tokens";
+import { colors, controlHeight, font, radius, space, type ColorScheme, type Density } from "@ebobo/tokens";
 
-export function createUiTheme(scheme: ColorScheme, density: Density): ThemeConfig {
+export function createUiTheme(scheme: ColorScheme, density: Density, fontFamily: string): ThemeConfig {
   const palette = colors[scheme];
   const height = controlHeight[density];
   const baseAlgorithm = scheme === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm;
@@ -49,7 +49,7 @@ export function createUiTheme(scheme: ColorScheme, density: Density): ThemeConfi
       controlHeight: height.md,
       controlHeightSM: height.sm,
       controlHeightLG: height.lg,
-      fontFamily: font.family,
+      fontFamily,
       fontSize: font.size,
       lineHeight: font.lineHeight,
     },
@@ -71,7 +71,44 @@ export function createUiTheme(scheme: ColorScheme, density: Density): ThemeConfi
         paddingInline: space.md,
       },
       Input: { ...field, paddingInline: space.md },
+      InputNumber: { ...field },
       Select: { ...field, optionSelectedBg: palette.subtle, optionSelectedColor: palette.foreground },
+      Segmented: {
+        trackBg: palette.subtle,
+        itemColor: palette.mutedForeground,
+        itemHoverColor: palette.foreground,
+        itemSelectedColor: palette.foreground,
+        itemSelectedBg: palette.surface,
+      },
+      Card: {
+        headerBg: palette.surface,
+        colorBgContainer: palette.surface,
+        headerFontSize: font.size,
+        headerHeight: height.lg + space.sm,
+        headerPadding: space.lg,
+        bodyPadding: space.lg,
+      },
+      Layout: {
+        bodyBg: palette.background,
+        headerBg: palette.surface,
+        headerColor: palette.foreground,
+        lightSiderBg: palette.background,
+        footerBg: palette.subtle,
+      },
+      Menu: {
+        itemBg: palette.background,
+        subMenuItemBg: palette.background,
+        itemHoverBg: palette.subtle,
+        itemHoverColor: palette.foreground,
+        itemSelectedBg: palette.subtleHover,
+        itemSelectedColor: palette.foreground,
+      },
+      Pagination: {
+        itemActiveBg: palette.subtle,
+        itemActiveColor: palette.foreground,
+        itemActiveColorHover: palette.foreground,
+      },
+      Tag: { defaultBg: palette.subtle, defaultColor: palette.foreground },
       Tabs: {
         itemColor: palette.mutedForeground,
         itemHoverColor: palette.foreground,

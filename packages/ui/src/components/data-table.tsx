@@ -43,10 +43,10 @@ export function DataTable<Row extends object>({
 }: DataTableProps<Row>) {
   const hasError = error != null && error !== false;
   return (
-    <div className="pds-data-table">
+    <div className="ebobo-data-table">
       {hasError && (
-        <div className="pds-table-error">
-          <div className="pds-table-error-message" role="alert">{error}</div>
+        <div className="ebobo-table-error">
+          <div className="ebobo-table-error-message" role="alert">{error}</div>
           {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Повторить</Button>}
         </div>
       )}

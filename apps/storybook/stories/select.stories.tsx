@@ -1,4 +1,4 @@
-import { Select, type SelectOption } from "@pushkar/ui";
+import { Select, type SelectOption } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const options: SelectOption[] = [

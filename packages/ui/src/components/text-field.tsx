@@ -40,11 +40,11 @@ export function TextField({
   const references = [describedBy, descriptionId, errorId].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className="pds-field">
+    <div className="ebobo-field">
       {label != null && (
-        <label className="pds-field-label" htmlFor={inputId}>
+        <label className="ebobo-field-label" htmlFor={inputId}>
           {label}
-          {required && <span className="pds-field-required" aria-hidden="true">*</span>}
+          {required && <span className="ebobo-field-required" aria-hidden="true">*</span>}
         </label>
       )}
       <Input
@@ -57,8 +57,8 @@ export function TextField({
         aria-describedby={references}
         onChange={onValueChange && ((event) => onValueChange(event.target.value))}
       />
-      {hasDescription && <span id={descriptionId} className="pds-field-description">{description}</span>}
-      {hasError && <span id={errorId} className="pds-field-error">{error}</span>}
+      {hasDescription && <span id={descriptionId} className="ebobo-field-description">{description}</span>}
+      {hasError && <span id={errorId} className="ebobo-field-error">{error}</span>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@pushkar/tokens",
+  "name": "@ebobo/tokens",
   "version": "0.1.0",
   "type": "module",
   "files": ["dist"],

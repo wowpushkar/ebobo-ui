@@ -1,15 +1,15 @@
 {
-  "name": "pushkar-design-system",
-  "version": "0.1.0",
+  "name": "ebobo-design-system",
+  "version": "0.2.0",
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "engines": { "node": ">=24" },
   "scripts": {
-    "build": "pnpm --filter @pushkar/ui... build",
-    "pack:packages": "pnpm build && pnpm --filter @pushkar/ui... pack --pack-destination dist/releases",
+    "build": "pnpm --filter @ebobo/ui... build",
+    "pack:packages": "pnpm build && pnpm --filter @ebobo/ui... pack --pack-destination dist/releases",
     "typecheck": "pnpm -r typecheck",
-    "storybook": "pnpm --filter @pushkar/storybook storybook",
-    "build-storybook": "pnpm --filter @pushkar/storybook build"
+    "storybook": "pnpm --filter @ebobo/storybook storybook",
+    "build-storybook": "pnpm --filter @ebobo/storybook build"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

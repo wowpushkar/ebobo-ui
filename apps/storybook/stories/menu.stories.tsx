@@ -1,4 +1,4 @@
-import { Button, Menu } from "@pushkar/ui";
+import { Button, Menu } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

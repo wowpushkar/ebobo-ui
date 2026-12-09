@@ -1,4 +1,4 @@
-import { Button } from "@pushkar/ui";
+import { Button } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {

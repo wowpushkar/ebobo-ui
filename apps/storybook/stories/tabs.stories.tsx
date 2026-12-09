@@ -1,4 +1,4 @@
-import { Tabs } from "@pushkar/ui";
+import { Tabs } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {

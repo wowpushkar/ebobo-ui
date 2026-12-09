@@ -1,4 +1,4 @@
-import { DateRangePicker, type DateRange } from "@pushkar/ui";
+import { DateRangePicker, type DateRange } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

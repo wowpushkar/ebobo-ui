@@ -1,4 +1,4 @@
-import { Switch } from "@pushkar/ui";
+import { Switch } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 

@@ -24,7 +24,7 @@ export function Tabs({
   className,
   ...props
 }: TabsProps) {
-  const classes = [variant === "pill" && "pds-tabs--pill", className].filter(Boolean).join(" ");
+  const classes = [variant === "pill" && "ebobo-tabs--pill", className].filter(Boolean).join(" ");
   return (
     <AntTabs
       {...props}

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "pushkar-ui": {
+    "ebobo-ui": {
       "type": "http",
       "url": "http://127.0.0.1:6006/mcp"
     }

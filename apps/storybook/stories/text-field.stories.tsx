@@ -1,4 +1,4 @@
-import { TextField } from "@pushkar/ui";
+import { TextField } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const meta = {

@@ -5,8 +5,9 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "paths": {
-      "@pushkar/tokens": ["../../packages/tokens/src/index.ts"],
-      "@pushkar/ui": ["../../packages/ui/src/index.ts"]
+      "@ebobo/tokens": ["../../packages/tokens/src/index.ts"],
+      "@ebobo/ui": ["../../packages/ui/src/index.ts"],
+      "@ebobo/ui/icons": ["../../packages/ui/src/icons.ts"]
     }
   },
   "include": [".storybook", "stories"]

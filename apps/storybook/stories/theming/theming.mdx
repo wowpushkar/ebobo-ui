@@ -1,0 +1,54 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import { controlHeight } from "@ebobo/tokens";
+import * as Theming from "./theming.stories";
+
+<Meta title="Темизация/Руководство" />
+
+# Темизация
+
+Все компоненты внутри `UiProvider` используют общую тему Ebobo UI. Чтобы проверить оформление, переключи цветовую схему и плотность на верхней панели Storybook. Шрифт можно сменить в самом примере.
+
+<Canvas of={Theming.Playground} sourceState="none" />
+
+## Подключение в React
+
+```tsx
+import { UiProvider } from "@ebobo/ui";
+import "@ebobo/ui/styles.css";
+
+export function App() {
+  return (
+    <UiProvider colorScheme="system" density="comfortable">
+      <Project />
+    </UiProvider>
+  );
+}
+```
+
+- `colorScheme` принимает `light`, `dark` и `system`. По умолчанию `system` следует настройке браузера `prefers-color-scheme`.
+- `density` меняет размеры контролов. Высоты S, M и L для обычной плотности составляют {controlHeight.comfortable.sm}, {controlHeight.comfortable.md} и {controlHeight.comfortable.lg} px. Для компактной плотности — {controlHeight.compact.sm}, {controlHeight.compact.md} и {controlHeight.compact.lg} px.
+- `fontFamily` принимает CSS-стек. По умолчанию используется системный шрифт. Файлы фирменного шрифта подключаются в самом проекте.
+
+```tsx
+<UiProvider fontFamily='"Brand Sans", system-ui, sans-serif'>
+  <Project />
+</UiProvider>
+```
+
+Палитра, типографика и размеры описаны в разделе <a href="./?path=/docs/токены-подключение--docs" target="_top">Токены</a>.
+
+## Локальная настройка компонента
+
+Вложенный `ConfigProvider` переопределяет токены Ant Design для своей части интерфейса. В примере меняется только вес текста кнопок.
+
+```tsx
+import { Button, ConfigProvider } from "@ebobo/ui";
+
+export function ReportAction() {
+  return (
+    <ConfigProvider theme={{ components: { Button: { fontWeight: 700 } } }}>
+      <Button>Скачать отчёт</Button>
+    </ConfigProvider>
+  );
+}
+```

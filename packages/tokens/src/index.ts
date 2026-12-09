@@ -55,12 +55,12 @@ const kebabCase = (key: string) => key.replace(/[A-Z]/g, (letter) => "-" + lette
 /** Returns the same prefixed custom properties exported in styles.css. */
 export function cssVariables(scheme: ColorScheme, density: Density = "comfortable") {
   return Object.fromEntries([
-    ...Object.entries(colors[scheme]).map(([key, value]) => ["--pds-" + kebabCase(key), value]),
-    ...Object.entries(radius).map(([key, value]) => ["--pds-radius-" + key, value + "px"]),
-    ...Object.entries(space).map(([key, value]) => ["--pds-space-" + key, value + "px"]),
-    ...Object.entries(controlHeight[density]).map(([key, value]) => ["--pds-control-" + key, value + "px"]),
-    ["--pds-font-family", font.family],
-    ["--pds-font-size", font.size + "px"],
-    ["--pds-line-height", String(font.lineHeight)],
+    ...Object.entries(colors[scheme]).map(([key, value]) => ["--ebobo-" + kebabCase(key), value]),
+    ...Object.entries(radius).map(([key, value]) => ["--ebobo-radius-" + key, value + "px"]),
+    ...Object.entries(space).map(([key, value]) => ["--ebobo-space-" + key, value + "px"]),
+    ...Object.entries(controlHeight[density]).map(([key, value]) => ["--ebobo-control-" + key, value + "px"]),
+    ["--ebobo-font-family", font.family],
+    ["--ebobo-font-size", font.size + "px"],
+    ["--ebobo-line-height", String(font.lineHeight)],
   ]);
 }

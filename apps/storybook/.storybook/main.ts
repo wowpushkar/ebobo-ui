@@ -13,9 +13,10 @@ const config: StorybookConfig = {
     return mergeConfig(config, {
       resolve: {
         alias: [
-          { find: /^@pushkar\/ui\/styles\.css$/, replacement: source("../../../packages/ui/src/styles.css") },
-          { find: /^@pushkar\/ui$/, replacement: source("../../../packages/ui/src/index.ts") },
-          { find: /^@pushkar\/tokens$/, replacement: source("../../../packages/tokens/src/index.ts") },
+          { find: /^@ebobo\/ui\/styles\.css$/, replacement: source("../../../packages/ui/src/styles.css") },
+          { find: /^@ebobo\/ui\/icons$/, replacement: source("../../../packages/ui/src/icons.ts") },
+          { find: /^@ebobo\/ui$/, replacement: source("../../../packages/ui/src/index.ts") },
+          { find: /^@ebobo\/tokens$/, replacement: source("../../../packages/tokens/src/index.ts") },
         ],
         dedupe: ["react", "react-dom"],
       },

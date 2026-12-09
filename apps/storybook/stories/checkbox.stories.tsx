@@ -1,4 +1,4 @@
-import { Checkbox } from "@pushkar/ui";
+import { Checkbox, CheckboxGroup } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 
@@ -43,3 +43,14 @@ export const PartialSelection: Story = {
 };
 
 export const Disabled: Story = { name: "Недоступный", args: { checked: true, disabled: true } };
+
+export const Group: Story = {
+  name: "Группа",
+  render: () => (
+    <CheckboxGroup
+      aria-label="Проекты"
+      defaultValue={["atlas"]}
+      options={[{ label: "Атлас", value: "atlas" }, { label: "Модуль", value: "module" }]}
+    />
+  ),
+};

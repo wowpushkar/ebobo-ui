@@ -1,4 +1,4 @@
-import { Tree, type TreeNode } from "@pushkar/ui";
+import { DirectoryTree, Tree, type TreeNode } from "@ebobo/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 const nodes: TreeNode[] = [
@@ -30,4 +30,9 @@ export const Default: Story = { name: "С выбранным узлом" };
 export const Checkable: Story = {
   name: "С флажками",
   args: { checkable: true, selectable: false, defaultCheckedKeys: ["components"] },
+};
+
+export const Directory: Story = {
+  name: "Каталог файлов",
+  render: () => <DirectoryTree treeData={nodes} defaultExpandedKeys={["design"]} multiple />,
 };
