@@ -4,11 +4,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
-    "paths": {
-      "@ebobo/tokens": ["../../packages/tokens/src/index.ts"],
-      "@ebobo/ui": ["../../packages/ui/src/index.ts"],
-      "@ebobo/ui/icons": ["../../packages/ui/src/icons.ts"]
-    }
+    "types": ["node", "vite/client"]
   },
   "include": [".storybook", "stories"]
 }

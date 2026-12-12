@@ -1,83 +1,58 @@
 # Ebobo UI
 
-Дизайн-система на React 19 и Ant Design 6 в стиле Vega Neutral.
+Дизайн-система для React и TypeScript. **Ebenya** — стиль компонентов. **Neutral** — светлая и тёмная серые палитры с системным шрифтом.
 
 ## Запуск
 
-Нужны Node.js 24+ и pnpm 11.25.0.
-
 ```sh
-pnpm install --frozen-lockfile
+pnpm install
 pnpm storybook
+pnpm dashboard
 ```
 
-Storybook открывается на [127.0.0.1:6006](http://127.0.0.1:6006). В разделе «Темизация» есть песочница с переключением темы, плотности и шрифта. Раздел «Токены» описывает подключение CSS, палитру, типографику, отступы, радиусы и высоты контролов.
+[Storybook](http://127.0.0.1:6006/) включает каталог, примеры, описание props, руководства по темизации и токенам. [«Меридиан»](http://127.0.0.1:4175/) показывает компоненты на одном интерфейсе с заказами, графиками, фильтрами и экспортом.
 
-```sh
-pnpm typecheck
-pnpm build
-pnpm build-storybook
-```
+- `pnpm typecheck` проверяет типы во всём проекте.
+- `pnpm build-storybook` собирает статический каталог в `apps/storybook/storybook-static/`.
+- `pnpm build-dashboard` собирает веб-версию и автономный `apps/dashboard/dist/ebobo-dashboard.html`.
+- `pnpm pack:packages` собирает архивы `@ebobo/ui` и `@ebobo/tokens` в `dist/releases/`.
 
-`pnpm build` собирает пакеты. `pnpm build-storybook` создаёт статический каталог в `apps/storybook/storybook-static`.
+## Использование в приложении
 
-## Пакеты
-
-- `@ebobo/ui` включает основной каталог Ant Design 6 в теме Ebobo UI. 12 компонентов с собственным API и 69 дополнительных позиций каталога покрывают формы, навигацию, отображение данных, компоновку и обратную связь. Иконки доступны из `@ebobo/ui/icons`.
-- `@ebobo/tokens` экспортирует тему для кода, CSS-переменные и JSON в формате DTCG. Для CSS доступны атрибуты `data-ebobo-theme` и `data-ebobo-density`.
+Установи оба архива одной версии из `dist/releases/`. React и React DOM предоставляются приложением.
 
 ```tsx
-import { Button, TextField, UiProvider } from "@ebobo/ui";
+import { Button, EboboProvider } from "@ebobo/ui";
 import "@ebobo/ui/styles.css";
 
 export function App() {
   return (
-    <UiProvider colorScheme="system" density="comfortable">
-      <form onSubmit={(event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        console.log(data.get("project"));
-      }}>
-        <TextField name="project" label="Название проекта" required />
-        <Button htmlType="submit">Сохранить</Button>
-      </form>
-    </UiProvider>
+    <EboboProvider theme="system" accent="#4263EB">
+      <Button>Сохранить</Button>
+    </EboboProvider>
   );
 }
 ```
 
-У `TextField` и `Combobox` колбэк `onValueChange` получает строку. У `Checkbox` и `Switch` колбэк `onCheckedChange` получает boolean. `DateRangePicker` выдаёт диапазон календарных дат `YYYY-MM-DD` или `null` при очистке. `DataTable` принимает `rows`, типизированные `columns` и параметры сортировки, фильтров, выбора и пагинации Ant Design.
+`EboboProvider` подключается один раз у корня приложения. Он задаёт тему, акцент, плотность, базовый радиус и шрифт, включая компоненты в порталах. По умолчанию используется системная гарнитура. Фирменный шрифт загружает приложение и передаёт в `fontFamily`.
 
-Новые компоненты принимают пропсы Ant Design. `NavigationMenu` используется для горизонтальной и боковой навигации. `Menu` открывает список действий. `CheckboxGroup` и `DirectoryTree` дополняют одноимённые разделы Storybook.
+Готовый `styles.css` работает с обычной сборкой CSS. При использовании Tailwind CSS 4 добавь в CSS приложения:
 
-Для сообщений, уведомлений и императивных диалогов используй `useFeedback()` внутри `UiProvider`. Хук даёт доступ к `message`, `notification` и `modal` с текущей темой.
-
-## Шрифт проекта
-
-По умолчанию используется системный стек. Чтобы включить фирменный шрифт, загрузи его в приложении и передай в `UiProvider` CSS-стек с запасным шрифтом.
-
-```tsx
-<UiProvider fontFamily='"Brand Sans", system-ui, sans-serif'>
-  <Project />
-</UiProvider>
+```css
+@import "tailwindcss";
+@import "@ebobo/ui/tailwind.css";
 ```
 
-## Установка в другой проект
+`@ebobo/tokens` предоставляет семантические CSS-переменные, типизированные значения и экспорт `@ebobo/tokens/tokens.json`.
 
-Собери архивы командой `pnpm pack:packages`. Оба архива появятся в `dist/releases`. Из проекта на React 19.3 установи их вместе, указав путь к этому каталогу.
+## MCP для Codex
 
-```sh
-pnpm add /path/to/ds/dist/releases/ebobo-tokens-0.1.0.tgz /path/to/ds/dist/releases/ebobo-ui-0.2.0.tgz
-```
-
-## MCP
-
-Когда Storybook запущен, MCP доступен на [127.0.0.1:6006/mcp](http://127.0.0.1:6006/mcp). `.mcp.json` содержит настройки для клиента, читающего проектную MCP-конфигурацию. Клиенту с ручной настройкой укажи транспорт Streamable HTTP и тот же URL.
+Сервер каталога запускается вместе со Storybook. Конфигурация проекта использует `http://127.0.0.1:6006/mcp`. Для установки в Codex CLI используй:
 
 ```sh
 codex mcp add ebobo-ui --url http://127.0.0.1:6006/mcp
 ```
 
-Пример запроса к агенту «Покажи API DataTable и историю с фильтрами». Storybook собирает документацию MCP из свойств компонентов и историй. Статическая сборка Storybook содержит манифесты, а локальный MCP обслуживает dev-сервер.
+Агент может получить описание компонента, props и примеры из Storybook. Для начала попроси его найти Button, Table и Select в Ebobo UI и собрать список заказов.
 
-Визуальный ориентир — [Vega Neutral в shadcn/ui](https://ui.shadcn.com/docs/theming). Тема построена на [публичном API Ant Design](https://ant.design/docs/react/customize-theme/).
+Уведомления о лицензиях находятся в [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt).

@@ -1,78 +1,101 @@
 "use client";
 
-import { App, ConfigProvider, type ConfigProviderProps } from "antd";
-import ruRU from "antd/locale/ru_RU.js";
-import "dayjs/locale/ru.js";
-import { useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
-import { cssVariables, font, type ColorScheme, type Density } from "@ebobo/tokens";
-import { createUiTheme } from "./theme.js";
+import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import type { Density, ResolvedTheme, Theme } from "@ebobo/tokens";
+import { TooltipProvider } from "./components/tooltip.js";
 
-const darkMediaQuery = "(prefers-color-scheme: dark)";
-
-type AntLocale = NonNullable<ConfigProviderProps["locale"]>;
-const russianLocale = ("default" in ruRU ? ruRU.default : ruRU) as AntLocale;
+const mediaQuery = "(prefers-color-scheme: dark)";
+const ThemeContext = createContext<ResolvedTheme>("light");
 
 function subscribeToColorScheme(listener: () => void) {
-  const media = window.matchMedia(darkMediaQuery);
+  const media = window.matchMedia(mediaQuery);
   media.addEventListener("change", listener);
   return () => media.removeEventListener("change", listener);
 }
 
-function getClientDark() {
-  return window.matchMedia(darkMediaQuery).matches;
+function getSystemTheme(): ResolvedTheme {
+  return window.matchMedia(mediaQuery).matches ? "dark" : "light";
 }
 
-function getServerDark() {
-  return false;
+export function useResolvedTheme(theme: Theme): ResolvedTheme {
+  const system = useSyncExternalStore(subscribeToColorScheme, getSystemTheme, () => "light" as const);
+  return theme === "system" ? system : theme;
 }
 
-const tabs = {
-  classNames: {
-    header: "ebobo-tabs-header",
-    item: "ebobo-tabs-item",
-    indicator: "ebobo-tabs-indicator",
-  },
+export function useEboboTheme(): ResolvedTheme {
+  return useContext(ThemeContext);
+}
+
+function contrastForeground(hex: string) {
+  const [red, green, blue] = [1, 3, 5].map((position) => {
+    const value = Number.parseInt(hex.slice(position, position + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
+  return luminance > 0.179 ? "#000000" : "#ffffff";
+}
+
+export type EboboProviderProps = {
+  children: ReactNode;
+  theme?: Theme;
+  density?: Density;
+  /** A six-digit sRGB HEX color. Null restores the Neutral palette. */
+  accent?: string | null;
+  /** Overrides the system font stack for the current document. */
+  fontFamily?: string;
+  /** Base radius as a CSS length, such as 0.75rem. */
+  radius?: string;
 };
 
-export interface UiProviderProps {
-  children: ReactNode;
-  /** Follow the browser preference or choose an explicit color scheme. */
-  colorScheme?: ColorScheme | "system";
-  /** Comfortable for forms, compact for dense interfaces. */
-  density?: Density;
-  /** CSS font-family stack for this project. Defaults to the system stack. */
-  fontFamily?: string;
-  /** Ant locale used by calendars, pagination and other controls. Defaults to Russian. */
-  locale?: ConfigProviderProps["locale"];
-}
+export function EboboProvider({ children, theme = "system", density = "comfortable", accent, fontFamily, radius }: EboboProviderProps) {
+  const resolved = useResolvedTheme(theme);
 
-/** Apply Ebobo UI tokens and the Ant Design component theme at an application boundary. */
-export function UiProvider({
-  children,
-  colorScheme = "system",
-  density = "comfortable",
-  fontFamily = font.family,
-  locale = russianLocale,
-}: UiProviderProps) {
-  const prefersDark = useSyncExternalStore(subscribeToColorScheme, getClientDark, getServerDark);
-  const scheme = colorScheme === "system" ? (prefersDark ? "dark" : "light") : colorScheme;
-  const theme = useMemo(() => createUiTheme(scheme, density, fontFamily), [scheme, density, fontFamily]);
-  const style = useMemo(
-    () => ({
-      ...cssVariables(scheme, density),
+  useEffect(() => {
+    const root = document.documentElement;
+    const wasDark = root.classList.contains("dark");
+    const previousTheme = root.getAttribute("data-ebobo-theme");
+    const previousDensity = root.getAttribute("data-ebobo-density");
+    const accentColor = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : undefined;
+    const ink = accentColor ? `color-mix(in srgb, ${accentColor} 55%, ${resolved === "dark" ? "#fff" : "#000"})` : undefined;
+    const foreground = accentColor ? contrastForeground(accentColor) : undefined;
+    const properties = {
       "--ebobo-font-family": fontFamily,
-      colorScheme: scheme,
-    }) as CSSProperties,
-    [scheme, density, fontFamily],
-  );
+      "--radius": radius,
+      "--primary": accentColor,
+      "--primary-foreground": foreground,
+      "--chart-1": accentColor,
+      "--ring": ink,
+      "--accent-link": ink,
+      "--sidebar-primary": accentColor,
+      "--sidebar-primary-foreground": foreground,
+      "--sidebar-ring": ink,
+      "color-scheme": resolved,
+    };
+    const previous = Object.entries(properties).map(([name, value]) => {
+      const current = [name, root.style.getPropertyValue(name), root.style.getPropertyPriority(name)] as const;
+      if (value !== undefined) root.style.setProperty(name, value);
+      return current;
+    });
 
-  const modal = useMemo(() => ({ styles: { container: style } }), [style]);
+    root.classList.toggle("dark", resolved === "dark");
+    root.setAttribute("data-ebobo-theme", resolved);
+    root.setAttribute("data-ebobo-density", density);
+    return () => {
+      root.classList.toggle("dark", wasDark);
+      for (const [name, old] of [["data-ebobo-theme", previousTheme], ["data-ebobo-density", previousDensity]] as const) {
+        if (old === null) root.removeAttribute(name);
+        else root.setAttribute(name, old);
+      }
+      for (const [name, value, priority] of previous) {
+        if (value) root.style.setProperty(name, value, priority);
+        else root.style.removeProperty(name);
+      }
+    };
+  }, [resolved, density, accent, fontFamily, radius]);
 
   return (
-    <ConfigProvider theme={theme} locale={locale} tabs={tabs} modal={modal}>
-      <App className="ebobo-root" style={style}>
-        {children}
-      </App>
-    </ConfigProvider>
+    <ThemeContext.Provider value={resolved}>
+      <TooltipProvider>{children}</TooltipProvider>
+    </ThemeContext.Provider>
   );
 }

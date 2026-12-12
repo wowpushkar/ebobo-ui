@@ -1,10 +1,15 @@
 {
   "name": "@ebobo/tokens",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
     "./styles.css": "./dist/tokens.css",
     "./tokens.json": "./dist/tokens.json"
   },
@@ -12,5 +17,7 @@
     "build": "tsc -p tsconfig.json && node scripts/build-css.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "sideEffects": ["**/*.css"]
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

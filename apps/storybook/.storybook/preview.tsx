@@ -1,55 +1,42 @@
-import { UiProvider } from "@ebobo/ui";
+import { EboboProvider } from "@ebobo/ui";
 import type { Preview } from "@storybook/react-vite";
-import "@ebobo/ui/styles.css";
 import "./preview.css";
 
 const preview: Preview = {
   tags: ["autodocs"],
-  initialGlobals: { colorScheme: "light", density: "comfortable" },
+  initialGlobals: { theme: "light", density: "comfortable" },
   globalTypes: {
-    colorScheme: {
-      description: "Цветовая схема компонентов",
-      toolbar: {
-        icon: "paintbrush",
-        dynamicTitle: true,
-        items: [
-          { value: "light", title: "Светлая" },
-          { value: "dark", title: "Тёмная" },
-          { value: "system", title: "Системная" },
-        ],
-      },
+    theme: {
+      description: "Цветовая схема Ebobo UI",
+      toolbar: { title: "Тема", icon: "paintbrush", dynamicTitle: true, items: [
+        { value: "light", title: "Светлая" },
+        { value: "dark", title: "Тёмная" },
+        { value: "system", title: "Системная" },
+      ] },
     },
     density: {
-      description: "Плотность интерфейса",
-      toolbar: {
-        icon: "sidebar",
-        dynamicTitle: true,
-        items: [
-          { value: "comfortable", title: "Обычная" },
-          { value: "compact", title: "Компактная" },
-        ],
-      },
+      description: "Высота основных контролов",
+      toolbar: { title: "Плотность", icon: "sidebar", dynamicTitle: true, items: [
+        { value: "comfortable", title: "Обычная" },
+        { value: "compact", title: "Компактная" },
+      ] },
     },
   },
   parameters: {
     layout: "fullscreen",
     controls: { expanded: true },
-    options: {
-      storySort: {
-        order: [
-          "Начало работы",
-          "Темизация", ["Руководство", "Песочница"],
-          "Токены", ["Подключение", "Цвета", "Типографика", "Отступы и радиусы", "Высоты контролов"],
-          "Компоненты", "Сценарии",
-        ],
-      },
-    },
+    docs: { story: { inline: false, height: "250px" } },
+    options: { storySort: { method: "alphabetical", order: ["Начало работы", "Темизация", "Токены", "Компоненты", "Сценарии"] } },
   },
   decorators: [
-    (Story, { globals }) => (
-      <UiProvider colorScheme={globals.colorScheme} density={globals.density}>
-        <div className="story-stage"><Story /></div>
-      </UiProvider>
+    (Story, { globals, parameters }) => (
+      parameters.manageTheme
+        ? <div className="story-stage"><Story /></div>
+        : (
+          <EboboProvider theme={globals.theme} density={globals.density}>
+            <div className="story-stage"><Story /></div>
+          </EboboProvider>
+        )
     ),
   ],
 };

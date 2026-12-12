@@ -1,0 +1,25 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Токены/Подключение" />
+
+# Токены Ebenya
+
+`@ebobo/tokens` экспортирует светлую и тёмную палитры Neutral, типографику, шаг отступов, скругления и размеры контролов.
+
+```ts
+import { colors, controlHeights, font, radii, spacing } from "@ebobo/tokens";
+```
+
+В CSS используй семантические переменные. Для приложения без компонентов достаточно импортировать `@ebobo/tokens/styles.css`.
+
+```css
+.summary {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  padding: calc(var(--ebobo-spacing) * 4);
+  border-radius: var(--radius);
+}
+```
+
+Машиночитаемые значения доступны в `@ebobo/tokens/tokens.json`. Для светлой и тёмной тем имена токенов одинаковы.

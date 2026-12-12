@@ -1,54 +1,27 @@
-import { Canvas, Meta } from "@storybook/addon-docs/blocks";
-import { controlHeight } from "@ebobo/tokens";
-import * as Theming from "./theming.stories";
+import { Meta } from "@storybook/addon-docs/blocks";
 
 <Meta title="Темизация/Руководство" />
 
-# Темизация
+# Темизация Ebenya
 
-Все компоненты внутри `UiProvider` используют общую тему Ebobo UI. Чтобы проверить оформление, переключи цветовую схему и плотность на верхней панели Storybook. Шрифт можно сменить в самом примере.
-
-<Canvas of={Theming.Playground} sourceState="none" />
-
-## Подключение в React
+Задай параметры в корневом `EboboProvider`. Они применяются ко всему документу, включая диалоги и другие компоненты, которые открываются в портале.
 
 ```tsx
-import { UiProvider } from "@ebobo/ui";
-import "@ebobo/ui/styles.css";
-
-export function App() {
-  return (
-    <UiProvider colorScheme="system" density="comfortable">
-      <Project />
-    </UiProvider>
-  );
-}
+<EboboProvider
+  theme="system"
+  accent="#4263EB"
+  density="compact"
+  radius="0.75rem"
+  fontFamily='"Inter", system-ui, sans-serif'
+>
+  <App />
+</EboboProvider>
 ```
 
-- `colorScheme` принимает `light`, `dark` и `system`. По умолчанию `system` следует настройке браузера `prefers-color-scheme`.
-- `density` меняет размеры контролов. Высоты S, M и L для обычной плотности составляют {controlHeight.comfortable.sm}, {controlHeight.comfortable.md} и {controlHeight.comfortable.lg} px. Для компактной плотности — {controlHeight.compact.sm}, {controlHeight.compact.md} и {controlHeight.compact.lg} px.
-- `fontFamily` принимает CSS-стек. По умолчанию используется системный шрифт. Файлы фирменного шрифта подключаются в самом проекте.
+- **Тема** принимает `light`, `dark` или `system`. Системная тема обновляется при изменении настройки ОС.
+- **Акцент** принимает шестизначный HEX. `null` возвращает Neutral. Цвет текста на акцентной заливке рассчитывается автоматически.
+- **Плотность** принимает `comfortable` или `compact`. Компактная плотность уменьшает высоту основных контролов.
+- **Скругление** принимает CSS-длину. Значение по умолчанию — `0.625rem`. Радиусы компонентов рассчитываются от этой основы.
+- **Шрифт** принимает CSS-стек. По умолчанию Ebobo UI использует системную гарнитуру. Файлы фирменного шрифта подключает приложение.
 
-```tsx
-<UiProvider fontFamily='"Brand Sans", system-ui, sans-serif'>
-  <Project />
-</UiProvider>
-```
-
-Палитра, типографика и размеры описаны в разделе <a href="./?path=/docs/токены-подключение--docs" target="_top">Токены</a>.
-
-## Локальная настройка компонента
-
-Вложенный `ConfigProvider` переопределяет токены Ant Design для своей части интерфейса. В примере меняется только вес текста кнопок.
-
-```tsx
-import { Button, ConfigProvider } from "@ebobo/ui";
-
-export function ReportAction() {
-  return (
-    <ConfigProvider theme={{ components: { Button: { fontWeight: 700 } } }}>
-      <Button>Скачать отчёт</Button>
-    </ConfigProvider>
-  );
-}
-```
+Панель Storybook переключает тему и плотность. Цвет, радиусы и шрифт можно проверить в песочнице.

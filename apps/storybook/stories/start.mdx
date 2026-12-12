@@ -4,47 +4,27 @@ import { Meta } from "@storybook/addon-docs/blocks";
 
 # Ebobo UI
 
-Дизайн-система для React-проектов. Компоненты Ant Design 6 оформлены в стиле Vega Neutral. На панели Storybook можно изменить цветовую схему и плотность.
+Компоненты React в стиле **Ebenya**. Тема Neutral задаёт серую шкалу и системный шрифт. Цвет акцента, шрифт и скругления можно настроить под продукт.
 
 ## Подключение
 
+Установи пакеты `@ebobo/ui` и `@ebobo/tokens` из сборки проекта.
+
 ```tsx
-import { Button, UiProvider } from "@ebobo/ui";
+import { Button, EboboProvider } from "@ebobo/ui";
 import "@ebobo/ui/styles.css";
 
 export function App() {
   return (
-    <UiProvider colorScheme="system" density="comfortable">
-      <Button onClick={() => console.log("saved")}>Сохранить</Button>
-    </UiProvider>
+    <EboboProvider theme="system">
+      <Button>Сохранить</Button>
+    </EboboProvider>
   );
 }
 ```
 
-В разделе «Компоненты» 81 позиция каталога, включая примеры компоновки, навигации, форм, отображения данных и обратной связи. Новые компоненты поддерживают пропсы Ant Design. В разделе «Сценарии» есть список проектов с фильтрами и формой редактирования.
-
-Полный API базовых компонентов доступен в TypeScript через `@ebobo/ui` и в [каталоге Ant Design 6](https://ant.design/components/overview/).
-
-`NavigationMenu` используется для боковой или горизонтальной навигации. `Menu` открывает список действий. Готовые иконки экспортируются из `@ebobo/ui/icons`.
-
-Для сообщений и уведомлений внутри `UiProvider` используй `useFeedback()`. Хук возвращает `message`, `notification` и `modal` с текущей темой.
-
-```tsx
-import { Button, useFeedback } from "@ebobo/ui";
-
-export function ReportAction() {
-  const { notification } = useFeedback();
-
-  return (
-    <Button onClick={() => notification.success({ title: "Отчёт готов" })}>
-      Подготовить отчёт
-    </Button>
-  );
-}
-```
-
-Настройка цветовой схемы, плотности и шрифта описана в разделе <a href="./?path=/docs/темизация-руководство--docs" target="_top">Темизация</a>. Палитра и размеры собраны в разделе <a href="./?path=/docs/токены-подключение--docs" target="_top">Токены</a>.
+Импорт `@ebobo/ui/styles.css` подключает готовые стили компонентов. Для проекта с Tailwind CSS используй `@ebobo/ui/tailwind.css`, чтобы утилиты приложения и компоненты использовали общие токены.
 
 ## MCP
 
-Storybook отдаёт каталог компонентов, документацию и примеры через `http://127.0.0.1:6006/mcp`. Например, агент может запросить описание `DataTable` и найти историю с фильтрами.
+Запусти `pnpm storybook`. Сервер Ebobo UI доступен по адресу `http://127.0.0.1:6006/mcp`. Через него агент получает каталог, props и примеры из Storybook.

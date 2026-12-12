@@ -1,10 +1,4 @@
 {
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "jsx": "react-jsx",
-    "paths": { "@ebobo/tokens": ["../tokens/src/index.ts"] }
-  },
-  "include": ["src"]
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": { "noEmit": true, "declaration": false }
 }

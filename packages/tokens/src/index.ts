@@ -1,66 +1,100 @@
-/** Semantic colors for the light and dark themes. */
+export const styleName = "Ebenya";
+
 export const colors = {
-  light: {
-    background: "#ffffff",
-    foreground: "#0a0a0a",
-    surface: "#ffffff",
-    subtle: "#f5f5f5",
-    subtleHover: "#ebebeb",
-    mutedForeground: "#737373",
-    border: "#e5e5e5",
-    input: "#e5e5e5",
-    primary: "#171717",
-    primaryForeground: "#fafafa",
-    primaryHover: "#303030",
-    primaryActive: "#262626",
-    ring: "#a1a1a1",
-    danger: "#dc2626",
+  "light": {
+    "background": "oklch(1 0 0)",
+    "foreground": "oklch(0.145 0 0)",
+    "card": "oklch(1 0 0)",
+    "card-foreground": "oklch(0.145 0 0)",
+    "popover": "oklch(1 0 0)",
+    "popover-foreground": "oklch(0.145 0 0)",
+    "primary": "oklch(0.205 0 0)",
+    "primary-foreground": "oklch(0.985 0 0)",
+    "secondary": "oklch(0.97 0 0)",
+    "secondary-foreground": "oklch(0.205 0 0)",
+    "muted": "oklch(0.97 0 0)",
+    "muted-foreground": "oklch(0.556 0 0)",
+    "accent": "oklch(0.97 0 0)",
+    "accent-foreground": "oklch(0.205 0 0)",
+    "destructive": "oklch(0.577 0.245 27.325)",
+    "border": "oklch(0.922 0 0)",
+    "input": "oklch(0.922 0 0)",
+    "ring": "oklch(0.708 0 0)",
+    "chart-1": "oklch(0.87 0 0)",
+    "chart-2": "oklch(0.556 0 0)",
+    "chart-3": "oklch(0.439 0 0)",
+    "chart-4": "oklch(0.371 0 0)",
+    "chart-5": "oklch(0.269 0 0)",
+    "sidebar": "oklch(0.985 0 0)",
+    "sidebar-foreground": "oklch(0.145 0 0)",
+    "sidebar-primary": "oklch(0.205 0 0)",
+    "sidebar-primary-foreground": "oklch(0.985 0 0)",
+    "sidebar-accent": "oklch(0.97 0 0)",
+    "sidebar-accent-foreground": "oklch(0.205 0 0)",
+    "sidebar-border": "oklch(0.922 0 0)",
+    "sidebar-ring": "oklch(0.708 0 0)"
   },
-  dark: {
-    background: "#0a0a0a",
-    foreground: "#fafafa",
-    surface: "#171717",
-    subtle: "#262626",
-    subtleHover: "#333333",
-    mutedForeground: "#a1a1a1",
-    border: "#242424",
-    input: "#303030",
-    primary: "#e5e5e5",
-    primaryForeground: "#171717",
-    primaryHover: "#d4d4d4",
-    primaryActive: "#c5c5c5",
-    ring: "#737373",
-    danger: "#f87171",
-  },
+  "dark": {
+    "background": "oklch(0.145 0 0)",
+    "foreground": "oklch(0.985 0 0)",
+    "card": "oklch(0.205 0 0)",
+    "card-foreground": "oklch(0.985 0 0)",
+    "popover": "oklch(0.205 0 0)",
+    "popover-foreground": "oklch(0.985 0 0)",
+    "primary": "oklch(0.922 0 0)",
+    "primary-foreground": "oklch(0.205 0 0)",
+    "secondary": "oklch(0.269 0 0)",
+    "secondary-foreground": "oklch(0.985 0 0)",
+    "muted": "oklch(0.269 0 0)",
+    "muted-foreground": "oklch(0.708 0 0)",
+    "accent": "oklch(0.269 0 0)",
+    "accent-foreground": "oklch(0.985 0 0)",
+    "destructive": "oklch(0.704 0.191 22.216)",
+    "border": "oklch(1 0 0 / 10%)",
+    "input": "oklch(1 0 0 / 15%)",
+    "ring": "oklch(0.556 0 0)",
+    "chart-1": "oklch(0.87 0 0)",
+    "chart-2": "oklch(0.556 0 0)",
+    "chart-3": "oklch(0.439 0 0)",
+    "chart-4": "oklch(0.371 0 0)",
+    "chart-5": "oklch(0.269 0 0)",
+    "sidebar": "oklch(0.205 0 0)",
+    "sidebar-foreground": "oklch(0.985 0 0)",
+    "sidebar-primary": "oklch(0.488 0.243 264.376)",
+    "sidebar-primary-foreground": "oklch(0.985 0 0)",
+    "sidebar-accent": "oklch(0.269 0 0)",
+    "sidebar-accent-foreground": "oklch(0.985 0 0)",
+    "sidebar-border": "oklch(1 0 0 / 10%)",
+    "sidebar-ring": "oklch(0.556 0 0)"
+  }
 } as const;
 
-export const radius = { sm: 6, md: 8, lg: 10, xl: 14 } as const;
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
+export const spacing = "0.25rem";
 export const font = {
   family: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-  size: 14,
-  lineHeight: 1.5,
+  size: { xs: "0.75rem", sm: "0.875rem", base: "1rem", lg: "1.125rem", xl: "1.25rem" },
 } as const;
 
-export const controlHeight = {
-  comfortable: { sm: 32, md: 36, lg: 40 },
-  compact: { sm: 28, md: 32, lg: 36 },
+export const radii = {
+  sm: "calc(var(--radius) - 4px)",
+  md: "calc(var(--radius) - 2px)",
+  base: "0.625rem",
+  lg: "var(--radius)",
+  xl: "calc(var(--radius) + 4px)",
+  "2xl": "calc(var(--radius) + 8px)",
 } as const;
 
-export type ColorScheme = keyof typeof colors;
-export type Density = keyof typeof controlHeight;
+export const controlHeights = {
+  xs: "1.5rem",
+  sm: "2rem",
+  md: "2.25rem",
+  lg: "2.5rem",
+  compact: "2rem",
+} as const;
 
-const kebabCase = (key: string) => key.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase());
+export const tokens = { style: styleName, colors, spacing, font, radii, controlHeights } as const;
 
-/** Returns the same prefixed custom properties exported in styles.css. */
-export function cssVariables(scheme: ColorScheme, density: Density = "comfortable") {
-  return Object.fromEntries([
-    ...Object.entries(colors[scheme]).map(([key, value]) => ["--ebobo-" + kebabCase(key), value]),
-    ...Object.entries(radius).map(([key, value]) => ["--ebobo-radius-" + key, value + "px"]),
-    ...Object.entries(space).map(([key, value]) => ["--ebobo-space-" + key, value + "px"]),
-    ...Object.entries(controlHeight[density]).map(([key, value]) => ["--ebobo-control-" + key, value + "px"]),
-    ["--ebobo-font-family", font.family],
-    ["--ebobo-font-size", font.size + "px"],
-    ["--ebobo-line-height", String(font.lineHeight)],
-  ]);
-}
+export type Theme = keyof typeof colors | "system";
+export type ResolvedTheme = keyof typeof colors;
+export type Density = "comfortable" | "compact";
+export type ColorToken = keyof typeof colors.light;
