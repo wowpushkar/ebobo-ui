@@ -221,9 +221,11 @@ export function Header({
           <Button
             size="icon-sm"
             variant="ghost"
-            title={dark ? "Светлая тема" : "Тёмная тема"}
-            aria-label={dark ? "Светлая тема" : "Тёмная тема"}
-            onClick={() => appearance.update({ theme: dark ? "light" : "dark" })}
+            title={dark ? "Светлый режим" : "Тёмный режим"}
+            aria-label={dark ? "Светлый режим" : "Тёмный режим"}
+            onClick={() => appearance.update({
+              modes: { ...appearance.settings.modes, [appearance.settings.palette]: dark ? "light" : "dark" },
+            })}
           >
             {dark ? <Sun /> : <Moon />}
           </Button>

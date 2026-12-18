@@ -51,7 +51,7 @@ function Adjacent({
 function App() {
   const [page, setPage] = useState(getPage);
   const appearance = useAppearance();
-  const { theme, density, accent, radius, font } = appearance.settings;
+  const { palette, modes, density, accent, radius, font } = appearance.settings;
   const example = examples[page.slug];
   const isIcons = page.slug === "icons";
   const pos = order.indexOf(page);
@@ -104,10 +104,11 @@ function App() {
   }
   return (
     <EboboProvider
-      theme={theme}
+      theme={{ name: palette, mode: modes[palette] }}
       density={density}
       radius={radius}
       accent={accent}
+      mesh={appearance.settings.mesh}
       buttonGradient={appearance.settings.buttonGradient}
       fontFamily={fontFamily(font)}
       iconPack={appearance.settings.iconPack}
@@ -143,7 +144,7 @@ function App() {
                 <IconBrowser />
               </Suspense>
             ) : example ? (
-              <ComponentPage page={page} example={example} />
+              <ComponentPage page={page} example={example} project={appearance.settings} />
             ) : (
               <Guide page={guide} appearance={appearance} />
             )}

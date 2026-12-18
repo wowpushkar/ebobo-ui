@@ -59,7 +59,7 @@ for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.txt", "README.md"])
 const { react, "react-dom": reactDom } = ui.peerDependencies;
 const manifest = {
   name: "ebobo-ui", version: ui.version, type: "module",
-  description: "Дизайн-система Дениса Пушкаря для React. Компоненты, темы, токены, иконки и MCP для Codex.",
+  description: "Открытая дизайн-система Дениса Пушкаря для React и TypeScript. Конструктор компонентов, три темы, редактор mesh-градиента, иконки и MCP для Codex.",
   author: "Денис Пушкарь", license: "MIT", homepage: site,
   repository: { type: "git", url: "git+https://github.com/wowpushkar/ebobo-ui.git" },
   bugs: { url: "https://github.com/wowpushkar/ebobo-ui/issues" },

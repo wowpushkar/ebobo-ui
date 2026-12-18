@@ -3,6 +3,7 @@
 import { withIcons, type IconSettings } from "../icon-provider.js"
 import { Check as CheckIcon, ChevronRight as ChevronRightIcon } from "../icons.js"
 import * as React from "react"
+import { usePortalContainer } from "../portal-container.js"
 import { cn } from "../lib/utils.js"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 
@@ -40,7 +41,7 @@ function ContextMenuPortal({
   ...props
 }: React.ComponentProps<typeof ContextMenuPrimitive.Portal>) {
   return (
-    <ContextMenuPrimitive.Portal data-slot="context-menu-portal" {...props} />
+    <ContextMenuPrimitive.Portal container={usePortalContainer()} data-slot="context-menu-portal" {...props} />
   )
 }
 
@@ -68,7 +69,7 @@ function ContextMenuContent({
   side?: "top" | "right" | "bottom" | "left"
 }) {
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPortal>
       <ContextMenuPrimitive.Content
         data-slot="context-menu-content"
         className={cn(
@@ -77,7 +78,7 @@ function ContextMenuContent({
         )}
         {...props}
       />
-    </ContextMenuPrimitive.Portal>
+    </ContextMenuPortal>
   )
 }
 

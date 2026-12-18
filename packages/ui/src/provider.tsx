@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
-import type { Density, ResolvedTheme, Theme } from "@ebobo/tokens";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { defaultMesh, meshImage, normalizeMesh, resolveTheme, themes, type MeshSettings, type Density, type ResolvedTheme, type Theme, type ThemeName, type ThemeSelection } from "@ebobo/tokens";
+import { PortalContainer } from "./portal-container.js";
 import { TooltipProvider } from "./components/tooltip.js";
 import { IconThemeProvider, type IconSettings } from "./icon-provider.js";
 
@@ -18,9 +19,10 @@ function getSystemTheme(): ResolvedTheme {
   return window.matchMedia(mediaQuery).matches ? "dark" : "light";
 }
 
-export function useResolvedTheme(theme: Theme): ResolvedTheme {
+export function useResolvedTheme(theme: ThemeSelection | Theme): ResolvedTheme {
   const system = useSyncExternalStore(subscribeToColorScheme, getSystemTheme, () => "light" as const);
-  return theme === "system" ? system : theme;
+  const { mode } = resolveTheme(theme);
+  return mode === "system" ? system : mode;
 }
 
 export function useEboboTheme(): ResolvedTheme {
@@ -53,47 +55,115 @@ function accentInk(hex: string) {
 
 export type EboboProviderProps = IconSettings & {
   children: ReactNode;
-  theme?: Theme;
+  /** Apply the theme to a local wrapper and its portals without changing the document. */
+  scoped?: boolean;
+  /** Named palette with its own mode. Legacy light, dark and system values are supported. */
+  theme?: ThemeSelection | Theme;
   density?: Density;
-  /** A six-digit sRGB HEX color. Null restores the Neutral palette. */
+  /** A six-digit sRGB HEX override. Null restores the current theme's accent. */
   accent?: string | null;
   /** Use a tonal gradient on primary buttons unless overridden by Button.gradient. */
   buttonGradient?: boolean;
+  /** Optional spot and background overrides for the vanilla mesh. */
+  mesh?: MeshSettings;
   /** Overrides the system font stack for the current document. */
   fontFamily?: string;
   /** Base radius as a CSS length, such as 0.75rem. */
   radius?: string;
 };
 
-export function EboboProvider({
-  children, theme = "system", density = "comfortable", accent, buttonGradient, fontFamily, radius, iconPack, iconStroke,
+function themeProperties(name: ThemeName, resolved: ResolvedTheme, accent?: string | null, buttonGradient?: boolean, settings?: MeshSettings) {
+  const palette = themes[name];
+  const custom = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : null;
+  const accentColor = custom ?? palette[resolved];
+  const mesh = !custom && "mesh" in palette ? palette : null;
+  const motion = mesh && settings ? normalizeMesh(settings) : undefined;
+  const intensity = motion?.intensity ?? defaultMesh.intensity;
+  const ink = mesh?.ink[resolved] ?? `color-mix(in srgb, ${accentColor} 55%, ${resolved === "dark" ? "#fff" : "#000"})`;
+  const button = accentInk(accentColor);
+  const foreground = mesh?.foreground ?? button.foreground;
+  return {
+    "--primary": accentColor,
+    "--primary-foreground": foreground,
+    "--ebobo-button-hover-ink": name === "monochrome" && !accent ? "var(--background)" : button.hover,
+    "--ebobo-button-highlight": button.highlight,
+    // Only create the moving layer for a mesh fill. The tint remains the reduced-motion fallback.
+    "--ebobo-mesh-flow": mesh && motion?.hover !== "shade" && intensity > 0 ? '""' : "none",
+    "--ebobo-mesh-speed": String(motion?.speed ?? defaultMesh.speed),
+    "--ebobo-mesh-intensity": String(intensity / 100),
+    "--ebobo-button-flow": buttonGradient === false ? "none" : "var(--ebobo-mesh-flow)",
+    "--ebobo-mesh-overlay": mesh?.hoverOverlay ?? "0 0 #0000",
+    "--ebobo-button-overlay": buttonGradient === false ? "0 0 #0000" : "var(--ebobo-mesh-overlay)",
+    "--ebobo-button-shade": button.shade,
+    "--ebobo-primary-image": mesh && settings ? meshImage(settings) : mesh?.mesh,
+    "--ebobo-primary-ink": mesh?.ink[resolved],
+    "--ebobo-button-fill": (buttonGradient ?? !!mesh) ? "var(--ebobo-primary-image, var(--ebobo-button-gradient))" : "none",
+    "--chart-1": mesh?.ink[resolved] ?? accentColor,
+    "--ring": ink,
+    "--accent-link": ink,
+    "--sidebar-primary": accentColor,
+    "--sidebar-primary-foreground": foreground,
+    "--sidebar-ring": ink,
+  };
+}
+
+export function EboboProvider(props: EboboProviderProps) {
+  return props.scoped ? <ScopedProvider {...props} /> : <DocumentProvider {...props} />;
+}
+
+function ScopedProvider({
+  children, theme, density, accent, buttonGradient, mesh, fontFamily, radius, iconPack, iconStroke,
 }: EboboProviderProps) {
-  const resolved = useResolvedTheme(theme);
+  const parent = useEboboTheme();
+  const resolved = useResolvedTheme(theme ?? parent);
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const { name } = resolveTheme(theme);
+  const colors = themeProperties(name, resolved, accent, buttonGradient, mesh);
+  const style = {
+    ...(theme && {
+      ...colors,
+      // Reset inherited mesh layers when previewing a solid theme inside vanilla.
+      "--ebobo-primary-image": colors["--ebobo-primary-image"] ?? "initial",
+      "--ebobo-primary-ink": colors["--ebobo-primary-ink"] ?? "var(--primary)",
+      colorScheme: resolved,
+      backgroundColor: "var(--background)",
+      color: "var(--foreground)",
+    }),
+    "--ebobo-font-family": fontFamily,
+    "--ebobo-icon-stroke": iconStroke,
+    "--radius": radius,
+  } as CSSProperties;
+  return (
+    <div ref={setContainer} data-ebobo-scope="" data-ebobo-theme={theme && resolved}
+      data-ebobo-palette={theme && name} data-ebobo-density={density} style={style}>
+      <ThemeContext.Provider value={resolved}>
+        <PortalContainer.Provider value={container ?? undefined}>
+          <IconThemeProvider iconPack={iconPack} iconStroke={iconStroke}>
+            <TooltipProvider>{children}</TooltipProvider>
+          </IconThemeProvider>
+        </PortalContainer.Provider>
+      </ThemeContext.Provider>
+    </div>
+  );
+}
+
+function DocumentProvider({
+  children, theme = "monochrome", density = "comfortable", accent, buttonGradient, mesh, fontFamily, radius, iconPack, iconStroke,
+}: EboboProviderProps) {
+  const { name, mode } = resolveTheme(theme);
+  const resolved = useResolvedTheme(mode);
 
   useEffect(() => {
     const root = document.documentElement;
     const wasDark = root.classList.contains("dark");
     const previousTheme = root.getAttribute("data-ebobo-theme");
+    const previousPalette = root.getAttribute("data-ebobo-palette");
     const previousDensity = root.getAttribute("data-ebobo-density");
-    const accentColor = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : undefined;
-    const ink = accentColor ? `color-mix(in srgb, ${accentColor} 55%, ${resolved === "dark" ? "#fff" : "#000"})` : undefined;
-    const button = accentColor ? accentInk(accentColor) : undefined;
     const properties = {
       "--ebobo-font-family": fontFamily,
       "--ebobo-icon-stroke": iconStroke?.toString(),
       "--radius": radius,
-      "--primary": accentColor,
-      "--primary-foreground": button?.foreground,
-      "--ebobo-button-hover-ink": button?.hover,
-      "--ebobo-button-highlight": button?.highlight,
-      "--ebobo-button-shade": button?.shade,
-      "--ebobo-button-fill": buttonGradient == null ? undefined : buttonGradient ? "var(--ebobo-button-gradient)" : "none",
-      "--chart-1": accentColor,
-      "--ring": ink,
-      "--accent-link": ink,
-      "--sidebar-primary": accentColor,
-      "--sidebar-primary-foreground": button?.foreground,
-      "--sidebar-ring": ink,
+      ...themeProperties(name, resolved, accent, buttonGradient, mesh),
       "color-scheme": resolved,
     };
     const previous = Object.entries(properties).map(([name, value]) => {
@@ -103,11 +173,12 @@ export function EboboProvider({
     });
 
     root.classList.toggle("dark", resolved === "dark");
+    root.setAttribute("data-ebobo-palette", name);
     root.setAttribute("data-ebobo-theme", resolved);
     root.setAttribute("data-ebobo-density", density);
     return () => {
       root.classList.toggle("dark", wasDark);
-      for (const [name, old] of [["data-ebobo-theme", previousTheme], ["data-ebobo-density", previousDensity]] as const) {
+      for (const [name, old] of [["data-ebobo-theme", previousTheme], ["data-ebobo-palette", previousPalette], ["data-ebobo-density", previousDensity]] as const) {
         if (old === null) root.removeAttribute(name);
         else root.setAttribute(name, old);
       }
@@ -116,7 +187,7 @@ export function EboboProvider({
         else root.style.removeProperty(name);
       }
     };
-  }, [resolved, density, accent, buttonGradient, fontFamily, radius, iconStroke]);
+  }, [name, resolved, density, accent, buttonGradient, mesh, fontFamily, radius, iconStroke]);
 
   return (
     <ThemeContext.Provider value={resolved}>

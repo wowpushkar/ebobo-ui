@@ -22,12 +22,12 @@ export const components: Page[] = descriptions.map(([slug, title, description]) 
   sections: [],
 }));
 
-export const latest = components.filter(({ slug }) => ["icon", "code-block", "trace"].includes(slug));
+export const latest = components.filter(({ slug }) => ["button", "switch", "icon"].includes(slug));
 export const index: Page = {
   slug: "components",
   title: "Компоненты",
   path: "/docs/components",
-  description: `${components.length} компонентов и примеров для React. Открой пример, чтобы проверить его в работе и скопировать код.`,
+  description: `${components.length} компонентов и примеров для React. В «Конструкторе» меняй свойства и копируй код. Во вкладке «Все варианты» сравни значения одного свойства при одинаковых настройках темы и иконок.`,
   sections: [
     { id: "new", title: "Новое" },
     { id: "all", title: "Все компоненты" },
@@ -65,21 +65,49 @@ export const guides: Page[] = [
     title: "Темизация",
     path: "/docs/theming",
     description:
-      "Стиль Ebenya использует нейтральную палитру и системный шрифт. Настройки сохраняются в этом браузере и применяются ко всему каталогу.",
+      "Настрой тему, режим и иконки для всего каталога. В теме vanilla-pizda можно редактировать градиент. Скопируй настройки в EboboProvider своего проекта.",
     sections: [
       { id: "settings", title: "Настройки" },
       {
         id: "provider",
         title: "EboboProvider",
-        text: "Режим system следует за темой ОС. Акцент задаётся цветом HEX из шести цифр. Значение null возвращает нейтральную палитру. Цвет текста на заливке рассчитывается автоматически.",
-        code: '<EboboProvider theme="system" iconPack="lucide" iconStroke={2}>\n  <App />\n</EboboProvider>',
+        text: "monochrome следует за ОС и меняет чёрный акцент на белый в тёмном режиме. blue-pidorok запускается в тёмном режиме с синим акцентом #2563EB. vanilla-pizda открывается в светлом режиме с пастельным mesh-градиентом. Свой цвет accent в HEX заменяет заливку темы, а null возвращает её.",
+        code: '<EboboProvider theme="monochrome" iconPack="lucide" iconStroke={2}>\n  <App />\n</EboboProvider>',
+      },
+      {
+        id: "local-theme",
+        title: "Тема компонента",
+        text: "На странице компонента выбери тему над примером. Она действует только в области просмотра, включая меню и диалоги. Вариант «из проекта» возвращает настройки каталога. Для своего блока используй EboboProvider с параметром scoped.",
+        code: '<EboboProvider scoped theme="vanilla-pizda">\n  <Button>В корзину</Button>\n</EboboProvider>',
+      },
+      {
+        id: "mesh",
+        title: "Пастельный mesh-градиент",
+        text: "В настройках vanilla-pizda открой «Редактор градиента». Перетащи пятно мышью или пальцем. Стрелки сдвигают его на 1%, с Shift — на 10%. Выбери «Фон», чтобы изменить три цвета, угол и положение центра. Изменения попадут в свойство mesh в коде выше. На заливке чёрный текст, поэтому выбирай светлые оттенки. Цвета можно задать и через CSS.",
+        language: "css",
+        code: `[data-ebobo-palette="vanilla-pizda"] {
+  --ebobo-mesh-sky: #c8ecff;
+  --ebobo-mesh-lavender: #b5a4fc;
+  --ebobo-mesh-vanilla: #fff8c7;
+  --ebobo-mesh-peach: #ffb59d;
+  --ebobo-mesh-pink: #ffbadb;
+}`,
+      },
+      {
+        id: "mesh-hover",
+        title: "Перелив при наведении",
+        text: "В редакторе выбери «Перелив». Скорость меняет длительность цикла. При 1× цикл длится 4,8 секунды. Интенсивность задаёт размах движения пятен. Пока меняешь значения, смотри на кнопку «В корзину». При 0%, в режиме «Затемнение» или при уменьшении движения в ОС кнопка только затемняется.",
+        code: `<EboboProvider theme="vanilla-pizda"
+  mesh={{ hover: "flow", speed: 1.5, intensity: 80 }}>
+  <Button>В корзину</Button>
+</EboboProvider>`,
       },
       {
         id: "buttons",
-        title: "Заливка кнопок",
-        text: "По умолчанию заливка сплошная. Включи buttonGradient в EboboProvider, чтобы добавить градиент всем основным кнопкам. Свойство gradient на отдельной кнопке имеет приоритет. Тень подстраивается под цвет заливки.",
-        code: `<EboboProvider accent="#2563eb" buttonGradient>
-  <Button>Сохранить</Button>
+        title: "Основная кнопка",
+        text: "Вариант primary наследует заливку темы. В vanilla-pizda это mesh-градиент, в остальных темах — сплошной цвет. Мягкая тень в цвет акцента включена во всех темах. Градиент можно включить через buttonGradient в EboboProvider и переопределить через gradient у отдельной кнопки.",
+        code: `<EboboProvider theme="blue-pidorok" buttonGradient>
+  <Button variant="primary">Сохранить</Button>
   <Button gradient={false}>Продолжить</Button>
 </EboboProvider>`,
       },
@@ -138,12 +166,19 @@ const Favorite = createIcon({
     title: "Токены",
     path: "/docs/tokens",
     description:
-      "Семантические цвета, шрифты и размеры Ebenya. Имена переменных одинаковы для светлой и тёмной тем.",
+      "Цвета, градиенты, шрифты и размеры Ebobo UI. Все три темы используют общие имена CSS-переменных.",
     sections: [
       {
         id: "colors",
         title: "Цвета",
         text: "Нажми на образец, чтобы скопировать CSS-переменную. Образцы показывают текущую тему.",
+      },
+      {
+        id: "mesh-tokens",
+        title: "Параметры градиента",
+        text: "В EboboProvider передай объект mesh. Свойство hover принимает flow (перелив по умолчанию) или shade (затемнение). Скорость speed от 0,25 до 3 с шагом 0,05, по умолчанию 1. Интенсивность intensity от 0 до 200 с шагом 1, по умолчанию 100. В CSS значение --ebobo-mesh-speed совпадает со speed, а --ebobo-mesh-intensity равно intensity / 100.",
+        code: 'import { defaultMesh, meshBounds, type MeshSettings } from "ebobo-ui/tokens";',
+        language: "ts",
       },
       { id: "typography", title: "Типографика" },
       { id: "layout", title: "Отступы и радиусы" },
@@ -157,7 +192,7 @@ const Favorite = createIcon({
         id: "usage",
         title: "Подключение",
         text: "Стили библиотеки уже содержат токены. Отдельно их можно подключить из ebobo-ui/tokens.css. Значения доступны в ebobo-ui/tokens.json и в TypeScript.",
-        code: 'import { colors, controlHeights, controlShadows, buttonGradient, font, icons, radii, spacing } from "ebobo-ui/tokens";',
+        code: 'import { themes, colors, controlHeights, controlShadows, buttonGradient, font, icons, radii, spacing } from "ebobo-ui/tokens";',
         language: "ts",
       },
       {

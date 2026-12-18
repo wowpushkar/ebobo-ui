@@ -2,6 +2,7 @@
 
 import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
+import { usePortalContainer } from "../portal-container.js"
 import { cn } from "../lib/utils.js"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
@@ -25,7 +26,7 @@ function DialogTrigger({
 function DialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+  return <DialogPrimitive.Portal container={usePortalContainer()} data-slot="dialog-portal" {...props} />
 }
 
 function DialogClose({

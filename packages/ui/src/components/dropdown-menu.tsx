@@ -2,6 +2,7 @@
 
 import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
+import { usePortalContainer } from "../portal-container.js"
 import { cn } from "../lib/utils.js"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
@@ -19,7 +20,7 @@ function DropdownMenuPortal({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Portal>) {
   return (
-    <DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
+    <DropdownMenuPrimitive.Portal container={usePortalContainer()} data-slot="dropdown-menu-portal" {...props} />
   )
 }
 
@@ -41,7 +42,7 @@ function DropdownMenuContent({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
-    <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPortal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
         sideOffset={sideOffset}
@@ -52,7 +53,7 @@ function DropdownMenuContent({
         )}
         {...props}
       />
-    </DropdownMenuPrimitive.Portal>
+    </DropdownMenuPortal>
   )
 }
 

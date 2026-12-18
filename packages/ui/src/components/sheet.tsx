@@ -2,6 +2,7 @@
 
 import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
+import { usePortalContainer } from "../portal-container.js"
 import { cn } from "../lib/utils.js"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
@@ -27,7 +28,7 @@ function SheetClose({
 function SheetPortal({
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
+  return <SheetPrimitive.Portal container={usePortalContainer()} data-slot="sheet-portal" {...props} />
 }
 
 function SheetOverlay({

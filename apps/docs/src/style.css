@@ -69,8 +69,20 @@ main#main { min-width: 0; padding: 46px 0 72px; }
 .catalog-grid a { min-height: 48px; display: inline-flex; align-items: center; gap: 8px; font-size: 16px; line-height: 1.25; font-weight: 500; letter-spacing: -.012em; }
 .catalog-grid a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .new-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #3685fc; }
+.preview-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 12px;
+  padding: 6px 12px 12px;
+}
+.preview-settings select { color: var(--foreground); }
+#example > [data-ebobo-scope] { border-radius: 0 0 14px 14px; }
+#example > [data-ebobo-scope]:not(:last-child) { border-radius: 0; }
 .stage { display: flex; align-items: center; justify-content: center; min-height: 288px; padding: 46px 24px; }
 .stage > * { min-width: 0; }
+.stage.sample { min-height: 100px; padding: 18px 12px 26px; }
+.stage[data-example="carousel"] { padding-block: 4rem; }
+.stage[data-example="attachment"] > [data-orientation="vertical"] { width: 10rem; }
 .stage > [class*="max-w-"]:not([data-slot="carousel"]), .stage[data-example="sidebar"] > div, .stage[data-example="resizable"] > div { width: 100%; }
 .stage[data-example="sidebar"] [data-slot="sidebar-container"] { height: 100%; }
 .stage[data-example="data-table"] section { grid-template-columns: minmax(0,1fr); }
@@ -116,9 +128,6 @@ main#main { min-width: 0; padding: 46px 0 72px; }
   .stage [data-slot="input-otp-slot"] { width: min(2.25rem, 11vw); }
 }
 @media (max-width: 459px) {
-  .example-icon-pack { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .example-icon-pack select { font-size: 13px; }
-  .example-icon-pack ~ .stage { padding-top: 74px; }
 }
 @media (max-width: 379px) {
   :root { --gutter: 14px; }

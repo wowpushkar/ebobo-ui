@@ -4,7 +4,9 @@
 
 [Сайт](https://denpushkar.ru/ebobo-ui/) · [Компоненты](https://denpushkar.ru/ebobo-ui/docs/components/) · [Подключение MCP](https://denpushkar.ru/ebobo-ui/docs/mcp/) · [Демо «Меридиан»](https://denpushkar.ru/ebobo-ui/meridian.html) · [npm](https://www.npmjs.com/package/ebobo-ui)
 
-Ebobo UI работает с React 19 и TypeScript. В наборе 64 семейства компонентов и 3 готовые композиции, темы, токены, три набора иконок и MCP-сервер с документацией. Стиль **Ebenya** использует нейтральную палитру и системный шрифт. Фирменную гарнитуру выбирает сам проект.
+Ebobo UI работает с React 19 и TypeScript. В наборе 64 семейства компонентов и 3 готовые композиции, три темы, токены, иконки Lucide, Tabler и Hugeicons Free и MCP-сервер с документацией.
+
+В [каталоге](https://denpushkar.ru/ebobo-ui/docs/components/) открой «Конструктор», чтобы менять свойства и копировать TSX. Во вкладке «Все варианты» сравни, например, размеры или стили кнопки. Тема и набор иконок над примером действуют только на этот пример.
 
 Лицензия [MIT](https://github.com/wowpushkar/ebobo-ui/blob/main/LICENSE). При распространении сохрани текст лицензии и [уведомления об авторских правах](https://github.com/wowpushkar/ebobo-ui/blob/main/THIRD_PARTY_NOTICES.txt).
 
@@ -16,7 +18,7 @@ Ebobo UI работает с React 19 и TypeScript. В наборе 64 семе
 npm install ebobo-ui
 ```
 
-Можно также установить [архив релиза](https://denpushkar.ru/ebobo-ui/ebobo-ui-0.3.0.tgz) командой `npm install ./ebobo-ui-0.3.0.tgz`.
+Можно также установить [архив релиза](https://denpushkar.ru/ebobo-ui/ebobo-ui-0.4.0.tgz) командой `npm install ./ebobo-ui-0.4.0.tgz`.
 
 ```tsx
 import { Button, EboboProvider } from "ebobo-ui";
@@ -24,14 +26,36 @@ import "ebobo-ui/styles.css";
 
 export function App() {
   return (
-    <EboboProvider theme="system" accent="#4263EB">
+    <EboboProvider theme="monochrome">
       <Button>Сохранить</Button>
     </EboboProvider>
   );
 }
 ```
 
+| `theme` | Акцент | Начальный режим |
+|---|---|---|
+| `monochrome` | Чёрный, в тёмном режиме белый | Как в ОС |
+| `blue-pidorok` | Синий `#2563EB` | Тёмный |
+| `vanilla-pizda` | Пастельный mesh-градиент с тёмным текстом | Светлый |
+
+Для своего режима передай `theme={{ name: "vanilla-pizda", mode: "dark" }}`. Старые значения `theme="light"`, `"dark"` и `"system"` работают с monochrome. Свой HEX в `accent` заменяет заливку темы. У кнопки `gradient={false}` оставляет сплошной цвет.
+
 `EboboProvider` подключается один раз у корня приложения. Он задаёт тему, акцент, плотность, базовый радиус и шрифт, включая компоненты в порталах. По умолчанию используется системная гарнитура. Фирменный шрифт загружает приложение и передаёт в `fontFamily`.
+
+Для отдельного блока используй `<EboboProvider scoped theme="vanilla-pizda">`. Тему блока наследуют и всплывающие меню. В [редакторе градиента](https://denpushkar.ru/ebobo-ui/docs/theming/#settings) выбери vanilla-pizda, перетащи пятна и настрой их размер и цвет. Скопируй код провайдера со свойством `mesh`. Для каждого пятна доступны `color`, `x`, `y` и `size` в процентах. Для фона — `start`, `pink`, `end`, угол `angle` в градусах и позиция среднего цвета `stop` в процентах.
+
+В редакторе градиента выбери ховер основной кнопки. По умолчанию включён «Перелив» (`mesh.hover = "flow"`). Для статического затемнения задай `mesh={{ hover: "shade" }}`. Скорость `mesh.speed` от 0,25× до 3× меняет длительность цикла. При 1× цикл длится 4,8 с. Интенсивность `mesh.intensity` от 0 до 200% задаёт размах движения пятен. Исходный размах — 100%. При 0% или уменьшении движения в ОС остаётся статичное затемнение.
+
+```tsx
+<EboboProvider theme="vanilla-pizda" mesh={{
+  speed: 1.5, intensity: 80,
+  sky: { x: 15, y: 25, size: 125, color: "#bce7ff" },
+  base: { pink: "#ffc4df", angle: 115 },
+}}>
+  <App />
+</EboboProvider>
+```
 
 Готовый `styles.css` работает с обычной сборкой CSS. Если используешь Tailwind CSS 4, замени импорт готовых стилей в CSS приложения.
 
@@ -44,10 +68,13 @@ export function App() {
 
 ## Кнопки и переключатели
 
-Основные кнопки получают тень в цвет акцента. Включи градиент для всего проекта через `<EboboProvider buttonGradient>` или задай его на одной кнопке. По умолчанию заливка сплошная. Для своего градиента переопредели `--ebobo-button-gradient`, для теней используй токены `controlShadows`.
+`<Button />` и `<Button variant="primary" />` задают основную кнопку. Прежнее имя `variant="default"` поддерживается для совместимости. Основная кнопка наследует заливку темы. Во всех темах у неё есть мягкая тень в цвет акцента из токена `controlShadows.primary`.
+
+Градиент можно включить через `<EboboProvider buttonGradient>` для всего проекта или через `gradient` у отдельной основной кнопки. Для своего градиента переопредели `--ebobo-button-gradient`.
 
 ```tsx
-<Button gradient>Сохранить</Button>
+<Button variant="primary">Сохранить</Button>
+<Button gradient>Отправить</Button>
 <Button gradient={false}>Продолжить</Button>
 <Switch variant="ios" aria-label="Уведомления" />
 <Switch variant="ios" size="sm" aria-label="Звук" />
@@ -91,7 +118,7 @@ export function Report() {
 Установи Node.js 24 с npm. MCP-клиент сам запускает локальный сервер, который отдаёт встроенные примеры и свойства компонентов. Секреты и доступ к репозиторию не нужны.
 
 ```sh
-codex mcp add ebobo-ui -- npx -y ebobo-ui@0.3.0 mcp
+codex mcp add ebobo-ui -- npx -y ebobo-ui@0.4.0 mcp
 codex mcp list
 ```
 

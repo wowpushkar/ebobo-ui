@@ -41,7 +41,7 @@ function Slider({
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+          className="absolute bg-primary bg-[image:var(--ebobo-primary-image)] select-none data-horizontal:h-full data-vertical:w-full"
         />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
@@ -50,7 +50,7 @@ function Slider({
           aria-label={_values.length === 1 ? props["aria-label"] : undefined}
           aria-labelledby={_values.length === 1 ? props["aria-labelledby"] : undefined}
           key={index}
-          className="block size-4 shrink-0 rounded-full border border-primary bg-white shadow-(--ebobo-shadow-checked) ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+          className="block size-4 shrink-0 rounded-full border border-primary-ink bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
     </SliderPrimitive.Root>

@@ -2,6 +2,7 @@
 
 import { IconProvider, withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
+import { usePortalContainer } from "../portal-container.js"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { cn } from "../lib/utils.js"
 
@@ -113,7 +114,7 @@ function ComboboxContent({
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPrimitive.Portal container={usePortalContainer()}>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

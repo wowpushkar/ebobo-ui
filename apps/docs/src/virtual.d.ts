@@ -8,3 +8,7 @@ declare module "virtual:icon-catalog" {
   export const comparisons: [number, number, number][];
   export const loaders: Array<() => Promise<Record<string, unknown>>>;
 }
+declare module "virtual:playgrounds" {
+  const entries: Record<string, import("./controls").Playground>;
+  export default entries;
+}

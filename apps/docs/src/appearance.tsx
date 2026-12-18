@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { Bell, CalendarDays, Check, Download, Monitor, Moon, RotateCcw, Search, Sun } from "@ebobo/ui/icons";
-import { Button, IconPicker, Input, Label, NativeSelect, NativeSelectOption, Switch, cn } from "@ebobo/ui";
-import { radii, resolveIconSettings, type Density, type Theme } from "@ebobo/tokens";
+import { Bell, CalendarDays, Check, Download, RotateCcw, Search } from "@ebobo/ui/icons";
+import { Button, IconPicker, Input, Label, MeshEditor, NativeSelect, NativeSelectOption, Switch, ThemePicker, resolveThemeSettings, useEboboTheme, cn } from "@ebobo/ui";
+import { meshImage, radii, resolveIconSettings, themes, type Density } from "@ebobo/tokens";
 
 export const defaults = {
-  theme: "system" as Theme,
+  ...resolveThemeSettings(),
   density: "comfortable" as Density,
-  accent: null as string | null,
-  buttonGradient: false,
   radius: String(radii.base),
   font: "system",
   ...resolveIconSettings({}),
@@ -17,7 +15,7 @@ export function useAppearance() {
   const [settings, setSettings] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
-      return { ...defaults, ...saved, ...resolveIconSettings(saved) } as typeof defaults;
+      return { ...defaults, ...saved, ...resolveThemeSettings(saved), ...resolveIconSettings(saved) } as typeof defaults;
     } catch {
       return defaults;
     }
@@ -40,9 +38,12 @@ export const fontFamily = (font: string) =>
 export function providerCode({ settings: s }: Appearance) {
   return [
     "<EboboProvider",
-    '  theme="' + s.theme + '"',
+    s.modes[s.palette] === themes[s.palette].mode
+      ? '  theme="' + s.palette + '"'
+      : '  theme={{ name: "' + s.palette + '", mode: "' + s.modes[s.palette] + '" }}',
     s.accent && '  accent="' + s.accent + '"',
-    s.buttonGradient && "  buttonGradient",
+    "mesh" in themes[s.palette] && !s.accent && s.mesh && "  mesh={" + JSON.stringify(s.mesh, null, 2).replaceAll("\n", "\n  ") + "}",
+    s.buttonGradient === undefined ? null : s.buttonGradient ? "  buttonGradient" : "  buttonGradient={false}",
     '  density="' + s.density + '"',
     '  radius="' + s.radius + '"',
     '  iconPack="' + s.iconPack + '"',
@@ -56,8 +57,8 @@ export function providerCode({ settings: s }: Appearance) {
     .join("\n");
 }
 
-export const swatches = [
-  ["Neutral", null],
+const swatches = [
+  ["Из темы", null],
   ["Синий", "#2563eb"],
   ["Фиолетовый", "#7c3aed"],
   ["Розовый", "#db2777"],
@@ -65,14 +66,12 @@ export const swatches = [
   ["Оранжевый", "#ea580c"],
   ["Зелёный", "#059669"],
 ] as const;
-const schemes = [
-  ["light", "Светлая", Sun],
-  ["dark", "Тёмная", Moon],
-  ["system", "Как в ОС", Monitor],
-] as const;
 
 export function Settings({ appearance }: { appearance: Appearance }) {
   const { settings: s, update } = appearance;
+  const theme = themes[s.palette];
+  const base = theme[useEboboTheme()];
+  const meshActive = "mesh" in theme && !s.accent;
   return (
     <div className="grid min-w-0 gap-4">
       <div className="flex items-center justify-between">
@@ -87,23 +86,15 @@ export function Settings({ appearance }: { appearance: Appearance }) {
           Сбросить
         </Button>
       </div>
-      <div role="group" aria-label="Тема" className="flex gap-0.5 rounded-lg bg-muted p-1">
-        {schemes.map(([value, name, Icon]) => (
-          <button
-            key={value}
-            aria-pressed={s.theme === value}
-            onClick={() => update({ theme: value })}
-            className="flex h-8 flex-1 items-center justify-center gap-1 rounded-md text-xs font-medium whitespace-nowrap aria-pressed:bg-background aria-pressed:shadow-(--ebobo-shadow-control)"
-          >
-            <Icon size={14} />
-            {name}
-          </button>
-        ))}
-      </div>
+      <ThemePicker value={s} onChange={update} />
+      {meshActive && <MeshEditor value={s.mesh} onChange={(mesh) => update({ mesh })} />}
+      {"mesh" in theme && s.accent && (
+        <Button size="sm" variant="outline" onClick={() => update({ accent: null })}>Вернуть mesh-градиент</Button>
+      )}
       <div className="grid gap-3">
         <div className="flex items-center justify-between text-sm font-medium">
           Акцент
-          <span className="text-xs font-normal text-muted-foreground">{s.accent ?? "Neutral"}</span>
+          <span className="text-xs font-normal text-muted-foreground">{meshActive ? "Mesh" : (s.accent ?? base).toUpperCase()}</span>
         </div>
         <div className="flex flex-wrap justify-between gap-1.5">
           {swatches.map(([name, accent]) => (
@@ -113,10 +104,10 @@ export function Settings({ appearance }: { appearance: Appearance }) {
               title={name}
               key={name}
               className="grid size-6 place-items-center rounded-full bg-foreground text-background ring-offset-background aria-pressed:ring-1 aria-pressed:ring-foreground aria-pressed:ring-offset-2"
-              style={{ backgroundColor: accent ?? undefined }}
+              style={{ background: accent ?? ("mesh" in theme ? meshImage(s.mesh) : base) }}
               onClick={() => update({ accent })}
             >
-              {s.accent === accent && <Check size={14} className={cn(accent && "text-white")} />}
+              {s.accent === accent && <Check size={14} className={cn(accent ? "text-white" : "text-primary-foreground")} />}
             </button>
           ))}
           <label
@@ -127,7 +118,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
               type="color"
               aria-label="Свой цвет"
               className="absolute inset-0 size-full cursor-pointer opacity-0"
-              value={s.accent ?? "#171717"}
+              value={s.accent ?? base}
               onChange={(e) => update({ accent: e.target.value })}
             />
           </label>
@@ -136,7 +127,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
       <div className="grid gap-2.5">
         <Label className="min-h-8 justify-between">
           Градиент основных кнопок
-          <Switch checked={s.buttonGradient} onCheckedChange={(buttonGradient) => update({ buttonGradient })} />
+          <Switch checked={s.buttonGradient ?? meshActive} onCheckedChange={(buttonGradient) => update({ buttonGradient })} />
         </Label>
         {(
           [

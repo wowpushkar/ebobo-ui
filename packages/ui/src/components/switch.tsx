@@ -20,10 +20,10 @@ function Switch({
       data-size={size}
       data-variant={variant}
       className={cn(
-        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent shadow-(--ebobo-shadow-control) disabled:shadow-none data-checked:shadow-(--ebobo-shadow-checked) disabled:data-checked:shadow-none transition-[background-color,box-shadow] motion-reduce:transition-none outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent shadow-xs motion-reduce:transition-none outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-checked:bg-[image:var(--ebobo-primary-image)] data-disabled:cursor-not-allowed data-disabled:opacity-50",
         ios
-          ? "data-[size=default]:h-[28px] data-[size=default]:w-[63px] data-[size=default]:p-[2px] data-[size=sm]:h-[20px] data-[size=sm]:w-[45px] data-[size=sm]:p-px data-unchecked:bg-muted-foreground/30 dark:data-unchecked:bg-muted-foreground/40"
-          : "data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] data-unchecked:bg-input dark:data-unchecked:bg-input/80",
+          ? "transition-[background-color,box-shadow] data-[size=default]:h-[28px] data-[size=default]:w-[63px] data-[size=default]:p-[2px] data-[size=sm]:h-[20px] data-[size=sm]:w-[45px] data-[size=sm]:p-px data-unchecked:bg-muted-foreground/30 dark:data-unchecked:bg-muted-foreground/40"
+          : "transition-all data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] data-unchecked:bg-input dark:data-unchecked:bg-input/80",
         className
       )}
       {...props}
@@ -33,8 +33,8 @@ function Switch({
         className={cn(
           "pointer-events-none block rounded-full motion-reduce:transition-none",
           ios
-            ? "relative start-0 h-full w-[65%] bg-white shadow-(--ebobo-shadow-control) ring-1 ring-foreground/5 transition-[inset-inline-start,scale,opacity] duration-200 ease-out data-checked:start-[35%] data-checked:bg-primary-foreground motion-safe:group-active/switch:scale-[1.08] group-active/switch:opacity-85"
-            : "bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-checked:translate-x-[calc(100%-2px)] rtl:data-checked:-translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground dark:data-unchecked:bg-foreground"
+            ? "relative start-0 h-full w-[65%] bg-white shadow-xs ring-1 ring-foreground/5 transition-[inset-inline-start,scale,opacity] duration-200 ease-out data-checked:start-[35%] data-checked:bg-primary-foreground motion-safe:group-active/switch:scale-[1.08] group-active/switch:opacity-85"
+            : "bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 data-checked:translate-x-[calc(100%-2px)] rtl:data-checked:-translate-x-[calc(100%-2px)] data-checked:bg-primary-foreground dark:data-unchecked:bg-foreground"
         )}
       />
     </SwitchPrimitive.Root>

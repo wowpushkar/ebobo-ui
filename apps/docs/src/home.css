@@ -31,7 +31,7 @@ main#main.landing { width:min(calc(100% - var(--gutter)*2),1200px); margin:auto;
 .samples h3 span { font-size:13px; font-weight:400; color:var(--muted-foreground); }
 .sales-number { font-size:32px; font-weight:620; letter-spacing:-.045em; margin-top:10px; }
 .sales-chart { display:flex; align-items:end; height:90px; gap:4px; margin:8px 0 16px; }
-.sales-chart i { flex:1; background:var(--primary); border-radius:3px; }
+.sales-chart i { flex:1; background:var(--primary) var(--ebobo-primary-image, none); border-radius:3px; }
 .sales-chart i:nth-child(3n+1) { opacity:.48; }
 .demo-link { margin-top:auto; padding-top:14px; font-size:13px; }
 .landing footer { border-top:1px solid var(--border); padding:56px 0 78px; }

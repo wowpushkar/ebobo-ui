@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 import { Separator } from "./separator.js"
 
 const buttonGroupVariants = cva(
-  "group/button-group rounded-md *:shadow-none has-[>[data-variant=outline]]:shadow-(--ebobo-shadow-control) has-[>[data-variant=secondary]]:shadow-(--ebobo-shadow-secondary) has-[>[data-variant=destructive]]:shadow-(--ebobo-shadow-destructive) has-[>[data-variant=default]]:shadow-(--ebobo-shadow-primary) flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {
@@ -52,7 +52,7 @@ function ButtonGroupText({
   return (
     <Comp
       className={cn(
-        "flex items-center gap-2 rounded-md border bg-muted px-2.5 text-sm font-medium shadow-(--ebobo-shadow-control) [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        "flex items-center gap-2 rounded-md border bg-muted px-2.5 text-sm font-medium shadow-xs [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

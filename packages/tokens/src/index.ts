@@ -1,5 +1,114 @@
 export const styleName = "Ebenya";
 
+export const meshSpots = ["sky", "lavender", "vanilla", "peach"] as const;
+export type MeshSpot = (typeof meshSpots)[number];
+type Spot = { color: string; x: number; y: number; size: number };
+type MeshBase = { start: string; pink: string; end: string; angle: number; stop: number };
+export type MeshSettings = Partial<Record<MeshSpot, Partial<Spot>>> & {
+  base?: Partial<MeshBase>;
+  hover?: "flow" | "shade";
+  /** Playback multiplier for the 4.8 second flow cycle. */
+  speed?: number;
+  /** Travel of the moving layers, as a percentage of the original motion. */
+  intensity?: number;
+};
+
+export const defaultMesh = {
+  hover: "flow", speed: 1, intensity: 100,
+  sky: { color: "#c8ecff", x: 2, y: 0, size: 100 },
+  lavender: { color: "#b5a4fc", x: 97, y: 0, size: 100 },
+  vanilla: { color: "#fff8c7", x: 26, y: 110, size: 100 },
+  peach: { color: "#ffb59d", x: 100, y: 100, size: 100 },
+  base: { start: "#ffeac1", pink: "#ffbadb", end: "#ffc1af", angle: 125, stop: 48 },
+} as const;
+
+export const meshBounds = {
+  x: [0, 100], y: [0, 110], size: [10, 200], angle: [0, 360], stop: [0, 100],
+  speed: [0.25, 3], intensity: [0, 200],
+} as const;
+
+function meshNumber(key: keyof typeof meshBounds, value: number) {
+  const [min, max] = meshBounds[key];
+  const scale = key === "speed" ? 20 : 1;
+  return Math.min(max, Math.max(min, Math.round(value * scale) / scale));
+}
+
+// Only persist differences, and never interpolate unchecked CSS from browser storage.
+export function normalizeMesh(input?: MeshSettings): MeshSettings | undefined {
+  if (!input) return;
+  const result: MeshSettings = {};
+  if (input.hover === "shade") result.hover = "shade";
+  for (const key of ["speed", "intensity"] as const) {
+    const value = input[key];
+    if (typeof value !== "number" || !Number.isFinite(value)) continue;
+    const safe = meshNumber(key, value);
+    if (safe !== defaultMesh[key]) result[key] = safe;
+  }
+  for (const id of [...meshSpots, "base"] as const) {
+    const source = input[id];
+    if (!source || typeof source !== "object") continue;
+    const changes: Record<string, string | number> = {};
+    for (const [key, original] of Object.entries(defaultMesh[id])) {
+      const value = (source as Record<string, unknown>)[key];
+      if (typeof original === "string" && typeof value === "string" && /^#[\da-f]{6}$/i.test(value)) {
+        if (value.toLowerCase() !== original) changes[key] = value.toLowerCase();
+      } else if (typeof original === "number" && typeof value === "number" && Number.isFinite(value)) {
+        const safe = meshNumber(key as keyof typeof meshBounds, value);
+        if (safe !== original) changes[key] = safe;
+      }
+    }
+    if (Object.keys(changes).length) result[id] = changes;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+
+// Original ellipse radii, core stop and feathering for the four overlapping layers.
+const ellipses = {
+  sky: [66, 112, 0, "#d7edff99", 46, 82],
+  lavender: [62, 115, 0, "#d1aff9b8", 50, 85],
+  vanilla: [74, 112, 14, "#ffe6c3c4", 55, 90],
+  peach: [67, 103, 2, "", 0, 86],
+} as const;
+
+export function meshImage(settings?: MeshSettings) {
+  const mesh = normalizeMesh(settings);
+  const layers = meshSpots.map((id) => {
+    const { x, y, size } = { ...defaultMesh[id], ...mesh?.[id] };
+    const [rx, ry, core, edge, middle, fade] = ellipses[id];
+    const custom = mesh?.[id]?.color;
+    const color = custom ?? `var(--ebobo-mesh-${id}, ${defaultMesh[id].color})`;
+    const feather = custom ? custom + edge.slice(-2) : edge;
+    const mid = edge ? `, ${feather} ${middle}%` : "";
+    return `radial-gradient(ellipse ${rx * size / 100}% ${ry * size / 100}% at ${x}% ${y}%, ${color} ${core}%${mid}, transparent ${fade}%)`;
+  });
+  const { angle, start, stop, end } = { ...defaultMesh.base, ...mesh?.base };
+  const pink = mesh?.base?.pink ?? `var(--ebobo-mesh-pink, ${defaultMesh.base.pink})`;
+  layers.push(`linear-gradient(${angle}deg, ${start}, ${pink} ${stop}%, ${end})`);
+  return layers.join(", ");
+}
+
+export const themes = {
+  monochrome: { mode: "system", light: "#000000", dark: "#ffffff" },
+  "blue-pidorok": { mode: "dark", light: "#2563eb", dark: "#2563eb" },
+  "vanilla-pizda": {
+    mode: "light", light: "#ffc9da", dark: "#ffc9da", mesh: meshImage(),
+    foreground: "#000000", ink: { light: "#794066", dark: "#ffc9da" },
+    hoverOverlay: "0 0 0 100vmax rgb(91 33 126 / 10%)",
+  },
+} as const;
+export type ThemeName = keyof typeof themes;
+export type ThemeSelection = ThemeName | { name: ThemeName; mode?: Theme };
+
+export function resolveTheme(selection: ThemeSelection | Theme = "monochrome") {
+  if (typeof selection === "object") {
+    return { name: selection.name, mode: selection.mode ?? themes[selection.name].mode };
+  }
+  if (selection === "system" || selection === "light" || selection === "dark") {
+    return { name: "monochrome" as const, mode: selection };
+  }
+  return { name: selection, mode: themes[selection].mode };
+}
+
 export const colors = {
   "light": {
     "background": "oklch(1 0 0)",
@@ -99,7 +208,7 @@ function shadow(color: string, contact: number, ambient: number, spread = "0 3px
 }
 
 export const controlShadows = {
-  primary: shadow("var(--primary)", 26, 34),
+  primary: shadow("var(--primary)", 10, 14, "0 2px 4px -2px"),
   destructive: shadow("var(--destructive)", 13, 18),
   secondary: shadow("color-mix(in oklab, var(--secondary) 30%, var(--muted-foreground))", 24, 21),
   control: shadow("color-mix(in oklab, var(--background) 20%, var(--muted-foreground))", 21, 18, "0 2px 4px -2px"),
@@ -132,7 +241,7 @@ export function resolveIconSettings(value: { iconPack?: unknown; iconStroke?: un
 }
 
 export const tokens = {
-  style: styleName, colors, spacing, font, radii, controlHeights, controlShadows, buttonGradient, icons,
+  style: styleName, themes, defaultMesh, colors, spacing, font, radii, controlHeights, controlShadows, buttonGradient, icons,
 } as const;
 
 export type Theme = keyof typeof colors | "system";

@@ -8,7 +8,7 @@ export const website = "https://denpushkar.ru/ebobo-ui";
 export const install = "npm install ebobo-ui";
 export const home: Page = {
   slug: "home", title: "Ebobo UI", path: "/",
-  description: "Дизайн-система Дениса Пушкаря для React. Компоненты, темы, иконки и MCP для Codex. Свободная лицензия MIT.",
+  description: "Открытая дизайн-система Дениса Пушкаря для React и TypeScript. Конструктор компонентов, три темы, редактор mesh-градиента, иконки и MCP для Codex. Лицензия MIT.",
   sections: [],
 };
 
@@ -38,7 +38,7 @@ import "ebobo-ui/styles.css";
 
 export function App() {
   return (
-    <EboboProvider theme="system">
+    <EboboProvider theme="monochrome">
       <Button>Сохранить</Button>
     </EboboProvider>
   );

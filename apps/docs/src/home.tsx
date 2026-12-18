@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button, Checkbox, Label, Progress, Slider, Switch, useEboboTheme } from "@ebobo/ui";
+import { Button, Checkbox, Label, Progress, Slider, Switch, ThemePicker } from "@ebobo/ui";
 import { ArrowRight, ArrowUpRight, Check, Copy, Download, RotateCcw } from "@ebobo/ui/icons";
 import mark from "../../../assets/ebobo-ui-logo.svg?raw";
 import { archive, install, repo, version } from "./access";
-import { swatches, defaults, type Appearance } from "./appearance";
+import { defaults, type Appearance } from "./appearance";
 import { components } from "./catalog";
 import { href } from "./links";
 import { useCopy } from "./ui";
@@ -71,23 +71,16 @@ function Artwork() {
 
 function ThemeSample({ appearance }: { appearance: Appearance }) {
   const { update, settings } = appearance;
-  const dark = useEboboTheme() === "dark";
   return (
     <article>
       <h3>Внешний вид <Button size="icon-sm" variant="ghost" aria-label="Сбросить настройки" onClick={() => update(defaults)}><RotateCcw /></Button></h3>
-      <div className="palette my-5" role="group" aria-label="Акцент интерфейса">
-        {swatches.map(([name, value]) => (
-          <button key={name} style={{ background: value ?? "var(--foreground)" }} title={name}
-            aria-label={name} aria-pressed={settings.accent === value} onClick={() => update({ accent: value })} />
-        ))}
+      <div className="my-4">
+        <ThemePicker value={settings} onChange={update} />
       </div>
-      <Label className="justify-between py-2">Тёмная тема
-        <Switch checked={dark} onCheckedChange={(v) => update({theme: v ? "dark" : "light"})} />
-      </Label>
       <Label className="justify-between py-2">Компактный режим
         <Switch checked={settings.density === "compact"} onCheckedChange={(v) => update({density: v ? "compact" : "comfortable"})} />
       </Label>
-      <Button className="mt-auto w-full" asChild><a href={href("/docs/theming")}>Код темы <ArrowRight /></a></Button>
+      <Button className="mt-auto w-full" asChild><a href={href("/docs/theming")}>Настроить тему <ArrowRight /></a></Button>
     </article>
   );
 }
@@ -133,7 +126,7 @@ export function Home({ appearance }: { appearance: Appearance }) {
         <div>
           <div className="release-line"><i /> React 19 <span>/</span> v{version} <span>/</span> <a href={href("/LICENSE.txt")}>MIT</a></div>
           <h1>Ebobo UI</h1>
-          <p>Открытая дизайн-система для React. <br />{components.length} компонентов и примеров, темы, иконки и&nbsp;MCP для работы с&nbsp;ИИ.</p>
+          <p>Открытая дизайн-система для React. <br />{components.length} интерактивных примеров, три темы с&nbsp;редактором градиента, три набора иконок и&nbsp;MCP для&nbsp;Codex.</p>
           <div className="intro-actions">
             <Button asChild size="lg"><a href={href("/docs/components")}>Компоненты <ArrowRight /></a></Button>
             <Button asChild size="lg" variant="outline"><a href={href("/docs/installation")}>Установка</a></Button>

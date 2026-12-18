@@ -132,8 +132,8 @@ export function Dashboard() {
   }
 
   return (
-    <EboboProvider theme={appearance.theme} density={appearance.density} accent={appearance.accent}
-      buttonGradient={appearance.buttonGradient}
+    <EboboProvider theme={{ name: appearance.palette, mode: appearance.modes[appearance.palette] }} density={appearance.density} accent={appearance.accent}
+      mesh={appearance.mesh} buttonGradient={appearance.buttonGradient}
       fontFamily={fonts[appearance.typeface]} iconPack={appearance.iconPack} iconStroke={appearance.iconStroke}>
       <SidebarProvider style={{ "--sidebar-width": "220px" } as CSSProperties}>
         <a className="skip-link" href="#dashboard-content" onClick={(event) => {
@@ -156,7 +156,7 @@ export function Dashboard() {
             <div className="flex shrink-0 items-center gap-1">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Сменить тему" onClick={() => setAppearance({ ...appearance, theme: dark ? "light" : "dark" })}>
+                  <Button variant="ghost" size="icon" aria-label="Сменить режим" onClick={() => setAppearance({ ...appearance, modes: { ...appearance.modes, [appearance.palette]: dark ? "light" : "dark" } })}>
                     {dark ? <Sun /> : <Moon />}
                   </Button>
                 </TooltipTrigger>

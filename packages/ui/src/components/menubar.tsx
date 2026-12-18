@@ -3,6 +3,7 @@
 import { withIcons, type IconSettings } from "../icon-provider.js"
 import { Check as CheckIcon, ChevronRight as ChevronRightIcon } from "../icons.js"
 import * as React from "react"
+import { usePortalContainer } from "../portal-container.js"
 import { cn } from "../lib/utils.js"
 import { Menubar as MenubarPrimitive } from "radix-ui"
 
@@ -40,7 +41,7 @@ function MenubarGroup({
 function MenubarPortal({
   ...props
 }: React.ComponentProps<typeof MenubarPrimitive.Portal>) {
-  return <MenubarPrimitive.Portal data-slot="menubar-portal" {...props} />
+  return <MenubarPrimitive.Portal container={usePortalContainer()} data-slot="menubar-portal" {...props} />
 }
 
 function MenubarRadioGroup({

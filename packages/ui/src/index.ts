@@ -1,6 +1,9 @@
 "use client";
 
 export { EboboProvider, useEboboTheme, useResolvedTheme, type EboboProviderProps } from "./provider.js";
+export { ThemePicker, resolveThemeSettings, type ThemeSettings } from "./theme-picker.js";
+export { MeshEditor } from "./mesh-editor.js";
+export type { ThemeName, ThemeSelection, MeshSettings } from "@ebobo/tokens";
 export { IconProvider, useIconSettings, type IconSettings } from "./icon-provider.js";
 export type { IconPack } from "@ebobo/tokens";
 export { createIcon, type IconSources, type IconProps } from "./create-icon.js";
