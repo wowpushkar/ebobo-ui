@@ -1,3 +1,4 @@
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
@@ -62,11 +63,13 @@ const attachmentMediaVariants = cva(
 )
 
 function AttachmentMedia({
+  iconPack,
+  iconStroke,
   className,
   variant = "icon",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof attachmentMediaVariants>) {
-  return (
+}: IconSettings & React.ComponentProps<"div"> & VariantProps<typeof attachmentMediaVariants>) {
+  return withIcons({ iconPack, iconStroke },
     <div
       data-slot="attachment-media"
       data-variant={variant}

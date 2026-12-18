@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import {
-  Button, Input, Label, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader,
+  Button, IconPicker, Input, Label, Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader,
   SheetTitle, Slider, Switch, ToggleGroup, ToggleGroupItem, useResolvedTheme,
 } from "@ebobo/ui";
+import { resolveIconSettings, type IconPack } from "@ebobo/tokens";
 import { SelectField } from "./fields";
 import { readStore, writeStore } from "./data";
 
@@ -13,12 +14,18 @@ type Appearance = {
   theme: Theme;
   density: "comfortable" | "compact";
   accent: string | null;
+  buttonGradient: boolean;
   typeface: Typeface;
   radius: number;
   compare: boolean;
+  iconPack: IconPack;
+  iconStroke: number;
 };
 
-const initialAppearance: Appearance = { theme: "light", density: "comfortable", accent: null, typeface: "system", radius: 16, compare: true };
+const initialAppearance: Appearance = {
+  theme: "light", density: "comfortable", accent: null, buttonGradient: false, typeface: "system", radius: 16, compare: true,
+  ...resolveIconSettings({}),
+};
 export const fonts: Record<Typeface, string> = {
   system: "system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
   rounded: '"Avenir Next", "Segoe UI", system-ui, sans-serif',
@@ -26,7 +33,10 @@ export const fonts: Record<Typeface, string> = {
 };
 const appearancesKey = "meridian-ebobo-appearance-v1";
 export function useAppearance() {
-  const [appearance, setAppearance] = useState(() => readStore(appearancesKey, initialAppearance));
+  const [appearance, setAppearance] = useState(() => {
+    const saved = readStore(appearancesKey, initialAppearance) ?? initialAppearance;
+    return { ...initialAppearance, ...saved, ...resolveIconSettings(saved) };
+  });
   const dark = useResolvedTheme(appearance.theme) === "dark";
 
   useEffect(() => {
@@ -103,6 +113,10 @@ export function AppearanceSheet({ open, onOpen, value, onChange }: {
               {invalid && <span className="col-span-2 text-sm text-destructive" role="alert">Введи цвет в HEX, например #4263EB</span>}
             </form>
           </section>
+          <Label className="min-h-8 justify-between">
+            Градиент основных кнопок
+            <Switch checked={value.buttonGradient} onCheckedChange={(buttonGradient) => update({ buttonGradient })} />
+          </Label>
           <section className="grid gap-2">
             <h3 className="text-sm font-medium">Плотность</h3>
             <ToggleGroup type="single" variant="outline" aria-label="Плотность" value={value.density} onValueChange={(density) => {
@@ -115,6 +129,8 @@ export function AppearanceSheet({ open, onOpen, value, onChange }: {
           <SelectField label="Шрифт интерфейса" value={value.typeface}
             options={[{ value: "system", label: "Системный" }, { value: "rounded", label: "Гуманистический" }, { value: "serif", label: "С засечками" }]}
             onChange={(typeface) => update({ typeface })} />
+          <Separator />
+          <IconPicker iconPack={value.iconPack} iconStroke={value.iconStroke} onChange={update} />
           <Separator />
           <section className="grid gap-3">
             <div className="flex justify-between gap-2 text-sm"><span>Радиус карточек</span><strong>{value.radius} px</strong></div>

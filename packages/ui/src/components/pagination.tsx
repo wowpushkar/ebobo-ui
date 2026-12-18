@@ -1,11 +1,12 @@
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 
 import { Button } from "./button.js"
-import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import { ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, Ellipsis as MoreHorizontalIcon } from "../icons.js"
 
-function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
-  return (
+function Pagination({ iconPack, iconStroke, className, ...props }: IconSettings & React.ComponentProps<"nav">) {
+  return withIcons({ iconPack, iconStroke },
     <nav
       role="navigation"
       aria-label="pagination"
@@ -62,11 +63,13 @@ function PaginationLink({
 }
 
 function PaginationPrevious({
+  iconPack,
+  iconStroke,
   className,
   text = "Previous",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  return (
+}: IconSettings & React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  return withIcons({ iconPack, iconStroke },
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
@@ -81,11 +84,13 @@ function PaginationPrevious({
 }
 
 function PaginationNext({
+  iconPack,
+  iconStroke,
   className,
   text = "Next",
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
-  return (
+}: IconSettings & React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+  return withIcons({ iconPack, iconStroke },
     <PaginationLink
       aria-label="Go to next page"
       size="default"
@@ -100,10 +105,12 @@ function PaginationNext({
 }
 
 function PaginationEllipsis({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<"span">) {
-  return (
+}: IconSettings & React.ComponentProps<"span">) {
+  return withIcons({ iconPack, iconStroke },
     <span
       aria-hidden
       data-slot="pagination-ellipsis"

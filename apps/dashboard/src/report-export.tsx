@@ -1,4 +1,4 @@
-import { ChevronDown, Download, FileCode, FileSpreadsheet, ListChecks } from "lucide-react";
+import { ChevronDown, Download, FileCode, FileSpreadsheet, ListChecks } from "@ebobo/ui/icons";
 import {
   Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia,
   AttachmentTitle, Button, CodeBlock, CodeBlockActions, CodeBlockContent, CodeBlockCopyButton, CodeBlockHeader,

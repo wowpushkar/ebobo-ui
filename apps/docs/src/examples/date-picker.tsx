@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "@ebobo/ui/icons";
 import { Button, Calendar, Popover, PopoverContent, PopoverTrigger } from "@ebobo/ui";
 
 const dateLabel = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long" });

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Button } from "@ebobo/ui";
+import { Check } from "@ebobo/ui/icons";
 
 export default function Example() {
   const [status, setStatus] = useState("");
   return (
     <div className="relative flex flex-wrap items-center justify-center gap-2">
-      <Button onClick={() => setStatus("Сохранено")}>Сохранить</Button>
+      <Button onClick={() => setStatus("Сохранено")}><Check /> Сохранить</Button>
       <Button variant="outline" onClick={() => setStatus("Изменения отменены")}>
         Отмена
       </Button>

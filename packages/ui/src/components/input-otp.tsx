@@ -1,19 +1,22 @@
 "use client"
 
-import { MinusIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { Minus as MinusIcon } from "../icons.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { OTPInput, OTPInputContext } from "input-otp"
 
 
 function InputOTP({
+  iconPack,
+  iconStroke,
   className,
   containerClassName,
   ...props
-}: React.ComponentProps<typeof OTPInput> & {
+}: IconSettings & React.ComponentProps<typeof OTPInput> & {
   containerClassName?: string
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <OTPInput
       data-slot="input-otp"
       containerClassName={cn(
@@ -70,8 +73,8 @@ function InputOTPSlot({
   )
 }
 
-function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
-  return (
+function InputOTPSeparator({ iconPack, iconStroke, ...props }: IconSettings & React.ComponentProps<"div">) {
+  return withIcons({ iconPack, iconStroke },
     <div
       data-slot="input-otp-separator"
       className="flex items-center [&_svg:not([class*='size-'])]:size-4"

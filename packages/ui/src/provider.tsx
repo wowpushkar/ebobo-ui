@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import type { Density, ResolvedTheme, Theme } from "@ebobo/tokens";
 import { TooltipProvider } from "./components/tooltip.js";
+import { IconThemeProvider, type IconSettings } from "./icon-provider.js";
 
 const mediaQuery = "(prefers-color-scheme: dark)";
 const ThemeContext = createContext<ResolvedTheme>("light");
@@ -26,28 +27,47 @@ export function useEboboTheme(): ResolvedTheme {
   return useContext(ThemeContext);
 }
 
-function contrastForeground(hex: string) {
-  const [red, green, blue] = [1, 3, 5].map((position) => {
-    const value = Number.parseInt(hex.slice(position, position + 2), 16) / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = red * 0.2126 + green * 0.7152 + blue * 0.0722;
-  return luminance > 0.179 ? "#000000" : "#ffffff";
+function luminance(rgb: number[]) {
+  const [red, green, blue] = rgb.map((value) =>
+    value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return red * 0.2126 + green * 0.7152 + blue * 0.0722;
 }
 
-export type EboboProviderProps = {
+function accentInk(hex: string) {
+  const rgb = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255);
+  const darkText = luminance(rgb) > 0.179;
+  // Limit only the gradient stop that moves toward the text colour.
+  let amount = 14;
+  while (amount > 0) {
+    const stop = rgb.map((v) => v + ((darkText ? 0 : 1) - v) * amount / 100);
+    if ((luminance(stop) > 0.179) === darkText) break;
+    amount--;
+  }
+  return {
+    foreground: darkText ? "#000000" : "#ffffff",
+    highlight: darkText ? "14%" : amount + "%",
+    shade: darkText ? amount + "%" : "14%",
+    hover: darkText ? "white" : "black",
+  };
+}
+
+export type EboboProviderProps = IconSettings & {
   children: ReactNode;
   theme?: Theme;
   density?: Density;
   /** A six-digit sRGB HEX color. Null restores the Neutral palette. */
   accent?: string | null;
+  /** Use a tonal gradient on primary buttons unless overridden by Button.gradient. */
+  buttonGradient?: boolean;
   /** Overrides the system font stack for the current document. */
   fontFamily?: string;
   /** Base radius as a CSS length, such as 0.75rem. */
   radius?: string;
 };
 
-export function EboboProvider({ children, theme = "system", density = "comfortable", accent, fontFamily, radius }: EboboProviderProps) {
+export function EboboProvider({
+  children, theme = "system", density = "comfortable", accent, buttonGradient, fontFamily, radius, iconPack, iconStroke,
+}: EboboProviderProps) {
   const resolved = useResolvedTheme(theme);
 
   useEffect(() => {
@@ -57,17 +77,22 @@ export function EboboProvider({ children, theme = "system", density = "comfortab
     const previousDensity = root.getAttribute("data-ebobo-density");
     const accentColor = accent && /^#[0-9a-f]{6}$/i.test(accent) ? accent : undefined;
     const ink = accentColor ? `color-mix(in srgb, ${accentColor} 55%, ${resolved === "dark" ? "#fff" : "#000"})` : undefined;
-    const foreground = accentColor ? contrastForeground(accentColor) : undefined;
+    const button = accentColor ? accentInk(accentColor) : undefined;
     const properties = {
       "--ebobo-font-family": fontFamily,
+      "--ebobo-icon-stroke": iconStroke?.toString(),
       "--radius": radius,
       "--primary": accentColor,
-      "--primary-foreground": foreground,
+      "--primary-foreground": button?.foreground,
+      "--ebobo-button-hover-ink": button?.hover,
+      "--ebobo-button-highlight": button?.highlight,
+      "--ebobo-button-shade": button?.shade,
+      "--ebobo-button-fill": buttonGradient == null ? undefined : buttonGradient ? "var(--ebobo-button-gradient)" : "none",
       "--chart-1": accentColor,
       "--ring": ink,
       "--accent-link": ink,
       "--sidebar-primary": accentColor,
-      "--sidebar-primary-foreground": foreground,
+      "--sidebar-primary-foreground": button?.foreground,
       "--sidebar-ring": ink,
       "color-scheme": resolved,
     };
@@ -91,11 +116,13 @@ export function EboboProvider({ children, theme = "system", density = "comfortab
         else root.style.removeProperty(name);
       }
     };
-  }, [resolved, density, accent, fontFamily, radius]);
+  }, [resolved, density, accent, buttonGradient, fontFamily, radius, iconStroke]);
 
   return (
     <ThemeContext.Provider value={resolved}>
-      <TooltipProvider>{children}</TooltipProvider>
+      <IconThemeProvider project iconPack={iconPack} iconStroke={iconStroke}>
+        <TooltipProvider>{children}</TooltipProvider>
+      </IconThemeProvider>
     </ThemeContext.Provider>
   );
 }

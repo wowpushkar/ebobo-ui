@@ -1,11 +1,12 @@
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { Slot } from "radix-ui"
 
-import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
+import { ChevronRight as ChevronRightIcon, Ellipsis as MoreHorizontalIcon } from "../icons.js"
 
-function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
-  return (
+function Breadcrumb({ iconPack, iconStroke, className, ...props }: IconSettings & React.ComponentProps<"nav">) {
+  return withIcons({ iconPack, iconStroke },
     <nav
       aria-label="breadcrumb"
       data-slot="breadcrumb"
@@ -70,11 +71,13 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
 }
 
 function BreadcrumbSeparator({
+  iconPack,
+  iconStroke,
   children,
   className,
   ...props
-}: React.ComponentProps<"li">) {
-  return (
+}: IconSettings & React.ComponentProps<"li">) {
+  return withIcons({ iconPack, iconStroke },
     <li
       data-slot="breadcrumb-separator"
       role="presentation"
@@ -90,10 +93,12 @@ function BreadcrumbSeparator({
 }
 
 function BreadcrumbEllipsis({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<"span">) {
-  return (
+}: IconSettings & React.ComponentProps<"span">) {
+  return withIcons({ iconPack, iconStroke },
     <span
       data-slot="breadcrumb-ellipsis"
       role="presentation"

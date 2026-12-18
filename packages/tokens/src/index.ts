@@ -92,7 +92,48 @@ export const controlHeights = {
   compact: "2rem",
 } as const;
 
-export const tokens = { style: styleName, colors, spacing, font, radii, controlHeights } as const;
+// Two layers: a short contact shadow and a softer falloff in the same hue.
+function shadow(color: string, contact: number, ambient: number, spread = "0 3px 6px -2px") {
+  const tint = (amount: number) => `color-mix(in oklab, ${color} ${amount}%, transparent)`;
+  return `0 1px 2px ${tint(contact)}, ${spread} ${tint(ambient)}`;
+}
+
+export const controlShadows = {
+  primary: shadow("var(--primary)", 26, 34),
+  destructive: shadow("var(--destructive)", 13, 18),
+  secondary: shadow("color-mix(in oklab, var(--secondary) 30%, var(--muted-foreground))", 24, 21),
+  control: shadow("color-mix(in oklab, var(--background) 20%, var(--muted-foreground))", 21, 18, "0 2px 4px -2px"),
+  checked: shadow("var(--primary)", 19, 21, "0 2px 4px -1px"),
+} as const;
+
+// A translucent overlay keeps the underlying primary fill and its hover state.
+export const buttonGradient =
+  "linear-gradient(180deg, rgb(255 255 255 / var(--ebobo-button-highlight, 14%)), rgb(0 0 0 / var(--ebobo-button-shade, 14%)))";
+
+export const iconPacks = { lucide: "Lucide", tabler: "Tabler", hugeicons: "Hugeicons" } as const;
+export type IconPack = keyof typeof iconPacks;
+export const icons = {
+  pack: "lucide",
+  stroke: 2,
+  minStroke: 1,
+  maxStroke: 3,
+  step: 0.25,
+} as const;
+
+/** Older saved themes may have neither icon setting. */
+export function resolveIconSettings(value: { iconPack?: unknown; iconStroke?: unknown }) {
+  const { iconPack, iconStroke } = value;
+  return {
+    iconPack: typeof iconPack === "string" && Object.hasOwn(iconPacks, iconPack)
+      ? iconPack as IconPack : icons.pack,
+    iconStroke: typeof iconStroke === "number" && Number.isFinite(iconStroke)
+      ? Math.min(icons.maxStroke, Math.max(icons.minStroke, iconStroke)) : icons.stroke,
+  };
+}
+
+export const tokens = {
+  style: styleName, colors, spacing, font, radii, controlHeights, controlShadows, buttonGradient, icons,
+} as const;
 
 export type Theme = keyof typeof colors | "system";
 export type ResolvedTheme = keyof typeof colors;

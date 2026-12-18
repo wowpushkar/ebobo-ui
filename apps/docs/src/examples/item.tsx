@@ -18,7 +18,7 @@ export default function Example() {
         </ItemContent>
         <ItemActions>
           <Button size="sm" variant="outline" asChild>
-            <a href="/meridian.html#report">Открыть</a>
+            <a href={import.meta.env.BASE_URL + "meridian.html#report"}>Открыть</a>
           </Button>
         </ItemActions>
       </Item>

@@ -1,15 +1,18 @@
 "use client"
 
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { Check as CheckIcon, ChevronRight as ChevronRightIcon } from "../icons.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 
 
 function ContextMenu({
+  iconPack,
+  iconStroke,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
-  return <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />
+}: IconSettings & React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke }, <ContextMenuPrimitive.Root data-slot="context-menu" {...props} />)
 }
 
 function ContextMenuTrigger({
@@ -102,14 +105,16 @@ function ContextMenuItem({
 }
 
 function ContextMenuSubTrigger({
+  iconPack,
+  iconStroke,
   className,
   inset,
   children,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger> & {
+}: IconSettings & React.ComponentProps<typeof ContextMenuPrimitive.SubTrigger> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <ContextMenuPrimitive.SubTrigger
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
@@ -144,15 +149,17 @@ function ContextMenuSubContent({
 }
 
 function ContextMenuCheckboxItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   checked,
   inset,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.CheckboxItem> & {
+}: IconSettings & React.ComponentProps<typeof ContextMenuPrimitive.CheckboxItem> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <ContextMenuPrimitive.CheckboxItem
       data-slot="context-menu-checkbox-item"
       data-inset={inset}
@@ -175,14 +182,16 @@ function ContextMenuCheckboxItem({
 }
 
 function ContextMenuRadioItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   inset,
   ...props
-}: React.ComponentProps<typeof ContextMenuPrimitive.RadioItem> & {
+}: IconSettings & React.ComponentProps<typeof ContextMenuPrimitive.RadioItem> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <ContextMenuPrimitive.RadioItem
       data-slot="context-menu-radio-item"
       data-inset={inset}

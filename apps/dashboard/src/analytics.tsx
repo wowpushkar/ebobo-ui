@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Pie, PieChart, XAxis, YAxis } from "recharts";
-import { ChartNoAxesColumn, CircleCheck, CreditCard, RussianRuble, ShoppingBag } from "lucide-react";
+import { ChartNoAxesColumn, CircleCheck, CreditCard, RussianRuble, ShoppingBag } from "@ebobo/ui/icons";
 import {
   Button, Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle, ChartContainer,
   ChartTooltip, ChartTooltipContent, Progress, Table, TableBody, TableCell, TableHead, TableHeader,

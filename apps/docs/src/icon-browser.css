@@ -1,0 +1,107 @@
+.icon-browser { container-type: inline-size; margin-top: 24px; }
+.icon-packs { display: flex; gap: 28px; border-bottom: 1px solid var(--border); }
+.icon-packs button {
+  display: flex; align-items: center; gap: 7px; color: var(--muted-foreground);
+  padding: 10px 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  font-size: 14px; font-weight: 500;
+}
+.icon-packs button:hover, .icon-packs [aria-pressed=true] { color: var(--foreground); }
+.icon-packs [aria-pressed=true] { border-color: currentColor; }
+.icon-compare-tab { margin-left: auto; }
+.icon-packs span {
+  font-size: 12px; line-height: 19px; padding-inline: 6px; font-variant-numeric: tabular-nums;
+  background: var(--muted); border-radius: 6px; white-space: nowrap;
+}
+.icon-filters { display: grid; grid-template-columns: minmax(0, 1fr) 210px 160px; gap: 10px; margin-top: 20px; }
+.icon-browser[data-comparing] .icon-filters { grid-template-columns: minmax(0, 1fr) 210px; }
+.icon-filters select { text-overflow: ellipsis; }
+.icon-tuning { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 36px; margin: 20px 0 24px; }
+.icon-caption { display: flex; justify-content: space-between; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.icon-caption output { font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.icon-tuning [data-slot=slider] { height: 18px; }
+.icon-tuning [data-slot=slider-track] { height: 4px; background: var(--border); }
+.icon-tuning button { color: var(--muted-foreground); }
+.icon-tuning button:hover { color: var(--foreground); }
+.icon-results {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px;
+  margin-bottom: 12px; font-size: 13px; font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground); outline: none;
+}
+.icon-results > span + span { margin-left: auto; }
+.icon-pagination { display: flex; align-items: center; gap: 6px; margin-left: auto; color: var(--foreground); }
+.icon-pagination select { font-size: 13px; }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 8px; }
+.icon-browser[data-comparing] { --tuning-height: 72px; }
+.icon-browser[data-comparing] .icon-tuning {
+  position: sticky; top: var(--bar); z-index: 2; background: var(--background);
+  min-height: var(--tuning-height); margin: 6px 0 10px;
+}
+.icon-browser[data-comparing] .icon-results { scroll-margin-top: var(--tuning-height); }
+.icon-trio .icon-tile { scroll-margin-top: calc(var(--tuning-height) + 42px); }
+.icon-columns, .icon-trio {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.icon-columns {
+  position: sticky; top: calc(var(--bar) + var(--tuning-height)); z-index: 1; background: var(--background);
+  text-align: center; padding: 10px 0; font-size: 14px; font-weight: 550;
+}
+.icon-trio + .icon-trio { margin-top: 8px; }
+.icon-trio .icon-name { color: var(--muted-foreground); overflow-wrap: anywhere; white-space: normal; }
+.icon-trio .icon-tile:is(:hover, :focus-visible) .icon-name { color: var(--foreground); }
+.icon-tile {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  min-width: 0; padding: 16px 8px 12px; border-radius: var(--radius-lg, 12px);
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+.icon-tile:hover, .icon-tile:focus-visible, .icon-tile[data-copied] { background: var(--muted); }
+.icon-tile:focus-visible, .icon-packs button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.icon-action { position: absolute; right: 7px; top: 7px; opacity: 0; color: var(--muted-foreground); }
+.icon-action svg { width: 14px; height: 14px; }
+.icon-tile:is(:hover, :focus-visible, [data-copied]) .icon-action { opacity: 1; }
+.icon-tile[data-copied] { box-shadow: inset 0 0 0 1px var(--foreground); }
+.icon-preview { display: grid; place-items: center; }
+.icon-name, .icon-pack-name {
+  line-height: 17px; white-space: nowrap; overflow: hidden; max-width: 100%; text-overflow: ellipsis;
+}
+.icon-name { margin-top: 8px; font-size: 12px; font-weight: 500; }
+.icon-pack-name { color: var(--muted-foreground); font-size: 11px; }
+.icon-empty { display: grid; justify-items: center; align-content: center; min-height: 260px; gap: 14px; font-size: 14px; }
+.icon-feedback, .icon-manual {
+  position: fixed; z-index: 45; bottom: 24px; left: 50%; transform: translateX(-50%);
+  max-width: calc(100vw - 32px); font-size: 14px; border-radius: 12px; box-shadow: 0 5px 16px #0001;
+}
+.icon-feedback { width: max-content; pointer-events: none; }
+.icon-feedback span {
+  display: flex; gap: 8px; align-items: center; padding: 10px 16px; overflow-wrap: anywhere;
+  border-radius: inherit; background: var(--foreground); color: var(--background);
+}
+.icon-manual { padding: 16px; width: 540px; background: var(--background); border: 1px solid var(--border); }
+.icon-manual textarea { width: 100%; min-height: 132px; padding: 8px; font: 13px/1.5 monospace; }
+@container (max-width: 690px) {
+  .icon-packs { justify-content: space-between; gap: 6px; }
+  .icon-packs button { flex-direction: column; font-size: 13px; gap: 3px; }
+  .icon-packs span { font-size: 11px; }
+  .icon-compare-tab { margin-left: 0; }
+  .icon-filters { grid-template-columns: 1.3fr 1fr; gap: 8px; }
+  .icon-browser[data-comparing] .icon-filters { grid-template-columns: 1fr; }
+  .icon-search { grid-column: 1/-1; }
+  .icon-tuning { gap: 20px; }
+  .icon-tuning button span { display: none; }
+  .icon-tuning button { width: 32px; }
+  .icon-grid { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 6px; }
+}
+@container (max-width: 520px) {
+  .icon-columns, .icon-trio { gap: 5px; font-size: 12px; }
+  .icon-trio .icon-name { font-size: 11px; line-height: 15px; }
+  .icon-trio + .icon-trio { margin-top: 5px; }
+  .icon-tuning { gap: 16px; margin-bottom: 16px; }
+  .icon-caption, .icon-results { font-size: 12px; }
+  .icon-results > span + span { order: 2; width: 100%; }
+  .icon-action { display: none; }
+  .icon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .icon-tile { padding-inline: 5px; }
+}
+@container (max-width: 346px) {
+  .icon-packs button { font-size: 12px; letter-spacing: -.025em; }
+  .icon-packs span { padding-inline: 3px; }
+}

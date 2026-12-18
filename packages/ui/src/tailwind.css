@@ -6,6 +6,15 @@
 
 @custom-variant dark (&:is(.dark *, [data-ebobo-theme="dark"] *));
 
+@layer base {
+  :where(svg[data-ebobo-icon][data-token-stroke]) {
+    stroke-width: var(--ebobo-icon-stroke, 2);
+  }
+  :where(svg[data-ebobo-icon="hugeicons"] > [stroke-width]) {
+    stroke-width: inherit;
+  }
+}
+
 @theme inline {
   --spacing: var(--ebobo-spacing);
   --font-sans: var(--ebobo-font-family);

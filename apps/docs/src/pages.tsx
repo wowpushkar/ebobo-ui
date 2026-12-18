@@ -1,9 +1,14 @@
+import { repo, archive } from "./access";
+import { href } from "./links";
 import { useState, lazy, Suspense, type ComponentType, type ComponentProps } from "react";
-import { ArrowDown, Check, ChevronDown, ChevronUp, CodeXml, RotateCcw } from "lucide-react";
+import { ArrowDown, Check, ChevronDown, ChevronUp, CodeXml, RotateCcw } from "@ebobo/ui/icons";
 import {
   Button,
   CodeBlock,
   CodeBlockContent,
+  IconProvider,
+  type IconPack,
+  useIconSettings,
   Input,
   Label,
   NativeSelect,
@@ -17,7 +22,7 @@ import {
   TableRow,
   cn,
 } from "@ebobo/ui";
-import { colors, controlHeights, font, radii, spacing } from "@ebobo/tokens";
+import { colors, controlHeights, font, iconPacks, radii, spacing } from "@ebobo/tokens";
 import { components, index, latest, type Page, type Example, type Section, type Part } from "./catalog";
 import { Code, CopyCode, Heading, useCopy } from "./ui";
 import { Sandbox, type Appearance } from "./appearance";
@@ -32,7 +37,7 @@ function CatalogGrid({ items }: { items: Page[] }) {
     <ul className="catalog-grid">
       {items.map((item) => (
         <li key={item.slug}>
-          <a href={item.path}>
+          <a href={href(item.path)}>
             {item.title}
             {items === components && latest.includes(item) && (
               <span className="new-dot" aria-label="Новое" />
@@ -57,6 +62,15 @@ export function Catalog() {
 
 function TokenSamples({ id }: { id: string }) {
   const { copied, copy, error } = useCopy();
+  const { iconPack, iconStroke } = useIconSettings();
+  if (id === "icons")
+    return (
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border p-4">
+        <CodeXml size={24} />
+        <span>{iconPacks[iconPack]}</span>
+        <code className="text-sm">--ebobo-icon-stroke: {iconStroke}</code>
+      </div>
+    );
   if (id === "colors")
     return (
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -139,6 +153,21 @@ export function Guide({ page, appearance }: { page: Page; appearance: Appearance
     <section key={section.id}>
       <Heading id={section.id}>{section.title}</Heading>
       {section.text && <p className="mb-4 leading-7 text-pretty">{section.text}</p>}
+      {page.slug === "installation" && section.id === "access" && (
+        <div className="flex flex-wrap gap-4 text-sm underline underline-offset-4">
+          <a href={repo}>GitHub</a>
+          <a href={href("/LICENSE.txt")}>Лицензия MIT</a>
+          <a href={href("/THIRD_PARTY_NOTICES.txt")}>Сторонние лицензии</a>
+        </div>
+      )}
+      {section.id === "offline" && (
+        <a className="mb-4 inline-block text-sm underline underline-offset-4" href={href("/docs/installation")}>Установка пакета</a>
+      )}
+      {section.id === "archive" && (
+        <Button className="mb-4" variant="outline" asChild>
+          <a download href={href("/" + archive)}><ArrowDown /> Скачать .tgz</a>
+        </Button>
+      )}
       {section.code && <Code language={section.language}>{section.code}</Code>}
       {page.slug === "theming" && section.id === "settings" && <Sandbox appearance={appearance} />}
       {page.slug === "tokens" && <TokenSamples id={section.id} />}
@@ -146,13 +175,49 @@ export function Guide({ page, appearance }: { page: Page; appearance: Appearance
   ));
 }
 
-function Preview({ slug, code }: { slug: string; code: string }) {
+function PackSelect({ value, onChange }: { value?: IconPack; onChange: (pack?: IconPack) => void }) {
+  const { iconPack } = useIconSettings();
+  return (
+    <NativeSelect
+      size="sm"
+      value={value ?? ""}
+      onChange={(e) => onChange((e.target.value || undefined) as IconPack | undefined)}
+    >
+      <NativeSelectOption value="">{iconPacks[iconPack]} (из проекта)</NativeSelectOption>
+      {Object.entries(iconPacks).map(([id, title]) => (
+        <NativeSelectOption value={id} key={id}>{title}</NativeSelectOption>
+      ))}
+    </NativeSelect>
+  );
+}
+
+function Preview({ slug, example }: { slug: string; example: Example }) {
   const Demo = renderers[slug];
+  const [pack, setPack] = useState<IconPack>();
+  const hasIcons = example.imports.includes("ebobo-ui/icons") ||
+    example.parts.some((part) => part.props.some((p) => p.name === "iconPack"));
+  const code = pack
+    ? 'import { IconProvider } from "ebobo-ui";\n' +
+      example.code.replace("export default function Example()", "function Example()") +
+      `\n\nexport default function Preview() {
+  return (
+    <IconProvider iconPack="${pack}">
+      <Example />
+    </IconProvider>
+  );
+}`
+    : example.code;
   const [expanded, setExpanded] = useState(false);
   const [key, setKey] = useState(0);
   return (
     <section id="example" className="mt-7 rounded-2xl border">
       <div className="relative">
+        {hasIcons && (
+          <Label className="example-icon-pack absolute top-2.5 left-2.5">
+            <span className="text-xs text-muted-foreground">Набор иконок</span>
+            <PackSelect value={pack} onChange={setPack} />
+          </Label>
+        )}
         <div className="absolute top-2.5 right-2.5 z-10 flex gap-1 text-muted-foreground">
           <Button
             size="icon-sm"
@@ -167,7 +232,7 @@ function Preview({ slug, code }: { slug: string; code: string }) {
         </div>
         <div className="stage" data-example={slug}>
           <Suspense fallback={<span className="text-sm text-muted-foreground">Загрузка…</span>}>
-            <Demo key={key} />
+            <IconProvider iconPack={pack}><Demo key={key} /></IconProvider>
           </Suspense>
         </div>
       </div>
@@ -221,18 +286,22 @@ const sizes = ["xs", "sm", "default", "lg", "icon-xs", "icon-sm", "icon", "icon-
 function ButtonPlayground() {
   const [size, setSize] = useState<(typeof sizes)[number]>("default");
   const [variant, setVariant] = useState<(typeof variants)[number]>("default");
+  const [fill, setFill] = useState("inherit");
   const [text, setText] = useState("Сохранить");
   const [disabled, setDisabled] = useState(false);
+  const [pack, setPack] = useState<IconPack>();
   const icon = size.startsWith("icon");
-  const props: ComponentProps<typeof Button> = { variant, size, disabled };
+  const gradient = variant === "default" && fill !== "inherit" ? fill === "gradient" : undefined;
+  const fillCode = gradient === undefined ? "" : gradient ? " gradient" : " gradient={false}";
+  const props: ComponentProps<typeof Button> = { variant, size, disabled, gradient };
   const caption = text.trim() || "Сохранить";
   const code = [
-    'import { Button } from "@ebobo/ui";',
-    icon && 'import { ArrowDown } from "lucide-react";',
+    'import { Button } from "ebobo-ui";',
+    icon && 'import { ArrowDown } from "ebobo-ui/icons";',
     "",
     "export default function Example() {",
     "  return (",
-    `    <Button variant="${variant}" size="${size}"${disabled ? " disabled" : ""}${icon ? " aria-label={" + JSON.stringify(caption) + "}" : ""}>`,
+    `    <Button variant="${variant}" size="${size}"${fillCode}${disabled ? " disabled" : ""}${icon && pack ? ' iconPack="' + pack + '"' : ""}${icon ? " aria-label={" + JSON.stringify(caption) + "}" : ""}>`,
     "      " + (icon ? "<ArrowDown />" : "{" + JSON.stringify(caption) + "}"),
     "    </Button>",
     "  );",
@@ -245,7 +314,7 @@ function ButtonPlayground() {
       <Heading id="playground">Конструктор</Heading>
       <div className="grid gap-4 rounded-2xl border p-4">
         <div className="grid min-h-28 place-items-center overflow-auto">
-          <Button {...props} aria-label={icon ? caption : undefined}>
+          <Button {...props} iconPack={pack} aria-label={icon ? caption : undefined}>
             {icon ? <ArrowDown /> : caption}
           </Button>
         </div>
@@ -273,6 +342,22 @@ function ButtonPlayground() {
               ))}
             </NativeSelect>
           </Label>
+          {variant === "default" && (
+            <Label className="grid gap-2">
+              Заливка
+              <NativeSelect value={fill} onChange={(e) => setFill(e.target.value)}>
+                <NativeSelectOption value="inherit">Из проекта</NativeSelectOption>
+                <NativeSelectOption value="solid">Сплошная</NativeSelectOption>
+                <NativeSelectOption value="gradient">Градиент</NativeSelectOption>
+              </NativeSelect>
+            </Label>
+          )}
+          {icon && (
+            <Label className="grid gap-2">
+              Набор иконок (iconPack)
+              <PackSelect value={pack} onChange={setPack} />
+            </Label>
+          )}
           <Label className="h-9">
             <Switch checked={disabled} onCheckedChange={setDisabled} />
             disabled
@@ -350,7 +435,7 @@ export function componentSections(page: Page, example: Example): Section[] {
 export function ComponentPage({ page, example }: { page: Page; example: Example }) {
   return (
     <>
-      <Preview slug={page.slug} code={example.code} />
+      <Preview slug={page.slug} example={example} />
       <Heading id="usage">Использование</Heading>
       <p className="mb-4 leading-7">
         {page.slug === "typography"
@@ -358,7 +443,7 @@ export function ComponentPage({ page, example }: { page: Page; example: Example 
           : !example.parts.length
             ? "Собери этот пример из компонентов Ebobo UI. "
             : "Импортируй компоненты примера в свой проект. "}
-        <a className="underline underline-offset-4" href="/docs/installation">
+        <a className="underline underline-offset-4" href={href("/docs/installation")}>
           Инструкция по установке
         </a>
       </p>

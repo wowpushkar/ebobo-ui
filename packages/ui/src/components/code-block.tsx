@@ -1,6 +1,7 @@
 "use client"
 
-import { CheckIcon, CopyIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { Check as CheckIcon, Copy as CopyIcon } from "../icons.js"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
@@ -26,13 +27,15 @@ const codeBlockVariants = cva(
 )
 
 function CodeBlock({
+  iconPack,
+  iconStroke,
   className,
   variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<"div"> &
+}: IconSettings & React.ComponentProps<"div"> &
   VariantProps<typeof codeBlockVariants> & { size?: "default" | "sm" }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <div
       data-slot="code-block"
       data-variant={variant}
@@ -86,13 +89,15 @@ function CodeBlockActions({
 }
 
 function CodeBlockCopyButton({
+  iconPack,
+  iconStroke,
   value,
   variant = "ghost",
   size = "icon-xs",
   className,
   onClick,
   ...props
-}: React.ComponentProps<typeof Button> & { value: string }) {
+}: IconSettings & React.ComponentProps<typeof Button> & { value: string }) {
   const [copied, setCopied] = React.useState(false)
 
   React.useEffect(() => {
@@ -104,7 +109,7 @@ function CodeBlockCopyButton({
     return () => clearTimeout(timeout)
   }, [copied])
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <>
       <Button
         data-slot="code-block-copy-button"

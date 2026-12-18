@@ -1,5 +1,6 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import {
@@ -10,9 +11,11 @@ import {
 } from "react-day-picker"
 
 import { Button, buttonVariants } from "./button.js"
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { ChevronDown as ChevronDownIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from "../icons.js"
 
 function Calendar({
+  iconPack,
+  iconStroke,
   className,
   classNames,
   showOutsideDays = true,
@@ -22,12 +25,12 @@ function Calendar({
   formatters,
   components,
   ...props
-}: React.ComponentProps<typeof DayPicker> & {
+}: IconSettings & React.ComponentProps<typeof DayPicker> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"]
 }) {
   const defaultClassNames = getDefaultClassNames()
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(

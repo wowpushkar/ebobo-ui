@@ -15,8 +15,8 @@ export default function Example() {
           <NavigationMenuTrigger>Отчёты</NavigationMenuTrigger>
           <NavigationMenuContent>
             <div className="grid w-44 gap-1">
-              <NavigationMenuLink href="/meridian.html#overview">Продажи</NavigationMenuLink>
-              <NavigationMenuLink href="/meridian.html#analytics">Каналы</NavigationMenuLink>
+              <NavigationMenuLink href={import.meta.env.BASE_URL + "meridian.html#overview"}>Продажи</NavigationMenuLink>
+              <NavigationMenuLink href={import.meta.env.BASE_URL + "meridian.html#analytics"}>Каналы</NavigationMenuLink>
             </div>
           </NavigationMenuContent>
         </NavigationMenuItem>

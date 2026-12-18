@@ -12,7 +12,7 @@ export default function Example() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="/meridian.html">Меридиан</BreadcrumbLink>
+          <BreadcrumbLink href={import.meta.env.BASE_URL + "meridian.html"}>Меридиан</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>

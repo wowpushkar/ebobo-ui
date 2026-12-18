@@ -8,7 +8,7 @@ import {
   TraceLine,
   TraceTitle,
 } from "@ebobo/ui";
-import { Check, Sheet } from "lucide-react";
+import { Check, Sheet } from "@ebobo/ui/icons";
 
 export default function Example() {
   return (

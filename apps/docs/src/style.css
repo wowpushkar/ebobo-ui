@@ -26,6 +26,10 @@ button:not(:disabled), select { cursor: pointer; }
 .search-trigger kbd { margin-left: auto; font-size: 11px; background: var(--background); padding-inline: 5px; border-radius: 5px; }
 .menu-trigger { display: none; }
 .doc-layout { display: grid; align-items: start; grid-template-columns: minmax(210px, 1fr) minmax(0, 2.55fr) minmax(220px, .96fr); column-gap: var(--gutter); }
+@media (min-width: 1180px) {
+  .doc-layout.icon-layout { grid-template-columns: minmax(210px, 1fr) minmax(0, 3.8fr); }
+}
+.icon-layout .doc-description { max-width: none; }
 .left-rail, .right-rail { position: sticky; top: var(--bar); height: calc(100dvh - var(--bar)); min-height: 0; }
 .left-rail { padding-block: 48px 24px; }
 .doc-nav { position: relative; height: 100%; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; padding-bottom: 48px; }
@@ -110,6 +114,11 @@ main#main { min-width: 0; padding: 46px 0 72px; }
   .stage { min-height: 230px; padding: 48px 14px 32px; }
   .stage[data-example="input-otp"] { padding-inline: 3px; }
   .stage [data-slot="input-otp-slot"] { width: min(2.25rem, 11vw); }
+}
+@media (max-width: 459px) {
+  .example-icon-pack { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .example-icon-pack select { font-size: 13px; }
+  .example-icon-pack ~ .stage { padding-top: 74px; }
 }
 @media (max-width: 379px) {
   :root { --gutter: 14px; }

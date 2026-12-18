@@ -1,16 +1,19 @@
 "use client"
 
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from "../icons.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { Accordion as AccordionPrimitive } from "radix-ui"
 
 
 function Accordion({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Root>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof AccordionPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke },
     <AccordionPrimitive.Root
       data-slot="accordion"
       className={cn("flex w-full flex-col", className)}
@@ -33,11 +36,13 @@ function AccordionItem({
 }
 
 function AccordionTrigger({
+  iconPack,
+  iconStroke,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+  return withIcons({ iconPack, iconStroke },
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"

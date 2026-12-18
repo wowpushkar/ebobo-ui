@@ -1,3 +1,4 @@
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
 
@@ -40,11 +41,13 @@ const emptyMediaVariants = cva(
 )
 
 function EmptyMedia({
+  iconPack,
+  iconStroke,
   className,
   variant = "default",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
-  return (
+}: IconSettings & React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
+  return withIcons({ iconPack, iconStroke },
     <div
       data-slot="empty-icon"
       data-variant={variant}

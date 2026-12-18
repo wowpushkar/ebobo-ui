@@ -1,14 +1,15 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { Button } from "./button.js"
-import { XIcon } from "lucide-react"
+import { X as XIcon } from "../icons.js"
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function Sheet({ iconPack, iconStroke, ...props }: IconSettings & React.ComponentProps<typeof SheetPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke }, <SheetPrimitive.Root data-slot="sheet" {...props} />)
 }
 
 function SheetTrigger({
@@ -46,16 +47,18 @@ function SheetOverlay({
 }
 
 function SheetContent({
+  iconPack,
+  iconStroke,
   className,
   children,
   side = "right",
   showCloseButton = true,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
+}: IconSettings & React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content

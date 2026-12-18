@@ -1,15 +1,18 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { Check as CheckIcon, ChevronRight as ChevronRightIcon } from "../icons.js"
 
 function DropdownMenu({
+  iconPack,
+  iconStroke,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+}: IconSettings & React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke }, <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />)
 }
 
 function DropdownMenuPortal({
@@ -85,15 +88,17 @@ function DropdownMenuItem({
 }
 
 function DropdownMenuCheckboxItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   checked,
   inset,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
+}: IconSettings & React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
@@ -129,14 +134,16 @@ function DropdownMenuRadioGroup({
 }
 
 function DropdownMenuRadioItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   inset,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
+}: IconSettings & React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
@@ -215,14 +222,16 @@ function DropdownMenuSub({
 }
 
 function DropdownMenuSubTrigger({
+  iconPack,
+  iconStroke,
   className,
   inset,
   children,
   ...props
-}: React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
+}: IconSettings & React.ComponentProps<typeof DropdownMenuPrimitive.SubTrigger> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <DropdownMenuPrimitive.SubTrigger
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}

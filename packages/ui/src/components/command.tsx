@@ -1,6 +1,7 @@
 "use client"
 
-import { CheckIcon, SearchIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { Check as CheckIcon, Search as SearchIcon } from "../icons.js"
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "../lib/utils.js"
@@ -18,10 +19,12 @@ import {
 } from "./input-group.js"
 
 function Command({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof CommandPrimitive>) {
+  return withIcons({ iconPack, iconStroke },
     <CommandPrimitive
       data-slot="command"
       className={cn(
@@ -34,19 +37,21 @@ function Command({
 }
 
 function CommandDialog({
+  iconPack,
+  iconStroke,
   title = "Command Palette",
   description = "Search for a command to run...",
   children,
   className,
   showCloseButton = false,
   ...props
-}: React.ComponentProps<typeof Dialog> & {
+}: IconSettings & React.ComponentProps<typeof Dialog> & {
   title?: string
   description?: string
   className?: string
   showCloseButton?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <Dialog {...props}>
       <DialogHeader className="sr-only">
         <DialogTitle>{title}</DialogTitle>
@@ -66,10 +71,12 @@ function CommandDialog({
 }
 
 function CommandInput({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Input>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof CommandPrimitive.Input>) {
+  return withIcons({ iconPack, iconStroke },
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
       <InputGroup className="h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!">
         <CommandPrimitive.Input
@@ -149,11 +156,13 @@ function CommandSeparator({
 }
 
 function CommandItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Item>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof CommandPrimitive.Item>) {
+  return withIcons({ iconPack, iconStroke },
     <CommandPrimitive.Item
       data-slot="command-item"
       className={cn(

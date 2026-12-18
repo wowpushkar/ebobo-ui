@@ -1,6 +1,7 @@
 "use client"
 
-import { CheckIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { Check as CheckIcon } from "../icons.js"
 import * as React from "react"
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire"
 import { cn } from "../lib/utils.js"
@@ -8,10 +9,12 @@ import { cn } from "../lib/utils.js"
 import { buttonVariants, type Button } from "./button.js"
 
 function Questionnaire({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof QuestionnairePrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke },
     <QuestionnairePrimitive.Root
       data-slot="questionnaire"
       className={cn("flex w-full min-w-0 flex-col gap-6", className)}
@@ -98,11 +101,13 @@ function QuestionnaireChoices({
 }
 
 function QuestionnaireChoice({
+  iconPack,
+  iconStroke,
   children,
   className,
   ...props
-}: React.ComponentProps<typeof QuestionnairePrimitive.Choice>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof QuestionnairePrimitive.Choice>) {
+  return withIcons({ iconPack, iconStroke },
     <QuestionnairePrimitive.Choice
       data-slot="questionnaire-choice"
       className={cn(

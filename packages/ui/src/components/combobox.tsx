@@ -1,5 +1,6 @@
 "use client"
 
+import { IconProvider, withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { cn } from "../lib/utils.js"
@@ -11,20 +12,30 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "./input-group.js"
-import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
+import { Check as CheckIcon, ChevronDown as ChevronDownIcon, X as XIcon } from "../icons.js"
 
-const Combobox = ComboboxPrimitive.Root
+function Combobox<Value, Multiple extends boolean | undefined = false, Item = Value>({
+  iconPack, iconStroke, ...props
+}: ComboboxPrimitive.Root.Props<Value, Multiple, Item> & IconSettings) {
+  return (
+    <IconProvider iconPack={iconPack} iconStroke={iconStroke}>
+      <ComboboxPrimitive.Root<Value, Multiple, Item> {...props} />
+    </IconProvider>
+  )
+}
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />
 }
 
 function ComboboxTrigger({
+  iconPack,
+  iconStroke,
   className,
   children,
   ...props
-}: ComboboxPrimitive.Trigger.Props) {
-  return (
+}: IconSettings & ComboboxPrimitive.Trigger.Props) {
+  return withIcons({ iconPack, iconStroke },
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
       className={cn("[&_svg:not([class*='size-'])]:size-4", className)}
@@ -36,8 +47,8 @@ function ComboboxTrigger({
   )
 }
 
-function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
-  return (
+function ComboboxClear({ iconPack, iconStroke, className, ...props }: IconSettings & ComboboxPrimitive.Clear.Props) {
+  return withIcons({ iconPack, iconStroke },
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
@@ -50,17 +61,19 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
 }
 
 function ComboboxInput({
+  iconPack,
+  iconStroke,
   className,
   children,
   disabled = false,
   showTrigger = true,
   showClear = false,
   ...props
-}: ComboboxPrimitive.Input.Props & {
+}: IconSettings & ComboboxPrimitive.Input.Props & {
   showTrigger?: boolean
   showClear?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <InputGroup className={cn("w-auto", className)}>
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
@@ -137,11 +150,13 @@ function ComboboxList({ className, ...props }: ComboboxPrimitive.List.Props) {
 }
 
 function ComboboxItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   ...props
-}: ComboboxPrimitive.Item.Props) {
-  return (
+}: IconSettings & ComboboxPrimitive.Item.Props) {
+  return withIcons({ iconPack, iconStroke },
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       className={cn(
@@ -235,14 +250,16 @@ function ComboboxChips({
 }
 
 function ComboboxChip({
+  iconPack,
+  iconStroke,
   className,
   children,
   showRemove = true,
   ...props
-}: ComboboxPrimitive.Chip.Props & {
+}: IconSettings & ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(

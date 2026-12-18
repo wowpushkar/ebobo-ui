@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowDownUp, Bell, FileChartColumn, SendHorizontal } from "lucide-react";
+import { ArrowDownUp, Bell, FileChartColumn, SendHorizontal } from "@ebobo/ui/icons";
 import {
   Alert, AlertDescription, AlertTitle, Avatar, AvatarFallback, Bubble, BubbleContent, Button, Card,
   CardAction, CardContent, CardDescription, CardHeader, CardTitle, Checkbox, DirectionProvider, Input,

@@ -1,4 +1,5 @@
-import { ChevronRightIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { ChevronRight as ChevronRightIcon } from "../icons.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 
@@ -8,8 +9,8 @@ import {
   CollapsibleTrigger,
 } from "./collapsible.js"
 
-function Trace({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+function Trace({ iconPack, iconStroke, className, ...props }: IconSettings & React.ComponentProps<"div">) {
+  return withIcons({ iconPack, iconStroke },
     <div
       data-slot="trace"
       className={cn(
@@ -104,11 +105,13 @@ function TraceCollapsible({
 }
 
 function TraceCollapsibleTrigger({
+  iconPack,
+  iconStroke,
   className,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof CollapsibleTrigger>, "asChild">) {
-  return (
+}: IconSettings & Omit<React.ComponentProps<typeof CollapsibleTrigger>, "asChild">) {
+  return withIcons({ iconPack, iconStroke },
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
       className={cn(

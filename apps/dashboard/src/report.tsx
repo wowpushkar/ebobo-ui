@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Download, ListFilter } from "lucide-react";
+import { Copy, Download, ListFilter } from "@ebobo/ui/icons";
 import { toast } from "sonner";
 import {
   Alert, AlertDescription, AlertTitle, Button, Card, CardAction, CardContent, CardDescription, CardHeader,

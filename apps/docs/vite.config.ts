@@ -1,8 +1,11 @@
+import { existsSync } from "node:fs";
+import { archive, website } from "./src/access.ts";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite";
 import { readExamples, exampleDir } from "./server/examples.ts";
+import { iconCatalog } from "./server/icon-catalog.ts";
 import { mountMcp } from "./server/mcp.ts";
 import { pages, type Examples } from "./src/catalog.ts";
 
@@ -21,6 +24,14 @@ function catalog(): Plugin {
     },
     configureServer(server) {
       mountMcp(server, getExamples);
+      server.middlewares.use("/LICENSE.txt", (_, res) => res.end(readFileSync("../../LICENSE")));
+      server.middlewares.use("/THIRD_PARTY_NOTICES.txt", (_, res) => res.end(readFileSync("../../THIRD_PARTY_NOTICES.txt")));
+      server.middlewares.use("/" + archive, (_, res, next) => {
+        const path = resolve(import.meta.dirname, "../../dist/public", archive);
+        if (!existsSync(path)) return next();
+        res.setHeader("Content-Type", "application/gzip");
+        res.end(readFileSync(path));
+      });
       server.middlewares.use("/meridian.html", (_, res) => {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
         res.end(readFileSync(demo));
@@ -34,6 +45,9 @@ function catalog(): Plugin {
       server.ws.send({ type: "full-reload" });
     },
     generateBundle() {
+      const download = resolve(import.meta.dirname, "../../dist/public", archive);
+      if (existsSync(download)) this.emitFile({ type: "asset", fileName: archive, source: readFileSync(download) });
+      this.emitFile({ type: "asset", fileName: "LICENSE.txt", source: readFileSync("../../LICENSE") });
       this.emitFile({ type: "asset", fileName: "meridian.html", source: readFileSync(demo) });
       this.emitFile({
         type: "asset",
@@ -50,15 +64,21 @@ function catalog(): Plugin {
         pages.map(async (page) => {
           const directory = resolve(dir, "." + page.path);
           await mkdir(directory, { recursive: true });
-          await writeFile(resolve(directory, "index.html"), html.source);
+          const escape = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+          const doc = html.source.toString()
+            .replace(/<title>.*?<\/title>/, "<title>" + escape(page.title) + " · Ebobo UI</title>")
+            .replace(/<meta name="description"[^>]+>/, '<meta name="description" content="' + escape(page.description) + '" />')
+            .replace('href="' + website + '/"', 'href="' + website + page.path + '/"');
+          await writeFile(resolve(directory, "index.html"), doc);
         }),
       );
     },
   };
 }
 
-export default defineConfig({
-  plugins: [tailwindcss(), catalog()],
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/ebobo-ui/" : "/",
+  plugins: [tailwindcss(), catalog(), iconCatalog()],
   server: { host: "127.0.0.1", port: 6006, strictPort: true },
   build: { license: { fileName: "licenses.md" } },
-});
+}));

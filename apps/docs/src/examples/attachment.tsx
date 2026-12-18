@@ -5,7 +5,7 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from "@ebobo/ui";
-import { FileText } from "lucide-react";
+import { FileText } from "@ebobo/ui/icons";
 
 export default function Example() {
   return (

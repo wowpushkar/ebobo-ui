@@ -1,5 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from "@ebobo/ui";
-import { Info } from "lucide-react";
+import { Info } from "@ebobo/ui/icons";
 
 export default function Example() {
   return (

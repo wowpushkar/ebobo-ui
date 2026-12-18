@@ -1,6 +1,9 @@
-import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
+import { home } from "./access";
+import { Home } from "./home";
+import { href } from "./links";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "@ebobo/ui/icons";
 import { Button, EboboProvider } from "@ebobo/ui";
 import examples from "virtual:examples";
 import { components, index, guides, pageMarkdown, pages, type Page } from "./catalog";
@@ -10,10 +13,12 @@ import { Catalog, ComponentPage, componentSections, Guide } from "./pages";
 import { CopyPage, InlineText } from "./ui";
 import "./style.css";
 
+const IconBrowser = lazy(() => import("./icon-browser"));
+const routes = [home, ...pages];
 const order = [...guides, index, ...components];
 function getPage() {
   const path = location.pathname.replace(/\/$/, "");
-  return pages.find((p) => p.path === path) ?? index;
+  return routes.find((p) => href(p.path).replace(/\/$/, "") === path) ?? home;
 }
 
 function Adjacent({
@@ -34,7 +39,7 @@ function Adjacent({
       className={compact ? "size-7 bg-muted/75" : ""}
       asChild
     >
-      <a href={page.path} title={page.title} aria-label={(next ? "Далее, " : "Назад, ") + page.title}>
+      <a href={href(page.path)} title={page.title} aria-label={(next ? "Далее, " : "Назад, ") + page.title}>
         {!next && <Icon />}
         {!compact && page.title}
         {next && <Icon />}
@@ -48,10 +53,11 @@ function App() {
   const appearance = useAppearance();
   const { theme, density, accent, radius, font } = appearance.settings;
   const example = examples[page.slug];
+  const isIcons = page.slug === "icons";
   const pos = order.indexOf(page);
   const prev = page === index ? undefined : order[pos - 1];
   const next = order[pos + 1];
-  const guide =
+  const guide: Page =
     page.slug === "theming"
       ? {
           ...page,
@@ -59,8 +65,10 @@ function App() {
             s.id === "provider" ? { ...s, code: providerCode(appearance) } : s,
           ),
         }
-      : page;
-  const headings = example ? componentSections(page, example) : page.sections;
+      : import.meta.env.VITE_NPM_LIVE !== "true" && ["installation", "mcp"].includes(page.slug)
+        ? { ...page, sections: page.sections.filter(({id}) => !["install", "codex", "json"].includes(id)) }
+        : page;
+  const headings = example ? componentSections(page, example) : guide.sections;
 
   useEffect(() => {
     const update = () => setPage(getPage());
@@ -68,11 +76,11 @@ function App() {
     return () => window.removeEventListener("popstate", update);
   }, []);
   useLayoutEffect(() => {
-    document.title = page.title + " · Ebobo UI";
+    document.title = page === home ? "Ebobo UI · Дизайн-система для React" : page.title + " · Ebobo UI";
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, [page]);
   function navigate(target: Page) {
-    if (location.pathname + location.hash !== target.path) history.pushState(null, "", target.path);
+    if (location.pathname + location.hash !== href(target.path)) history.pushState(null, "", href(target.path));
     setPage(target);
     window.scrollTo(0, 0);
   }
@@ -88,7 +96,7 @@ function App() {
       return;
     const link = (event.target as Element).closest("a");
     if (!link || link.target || link.origin !== location.origin || link.hash) return;
-    const target = pages.find((p) => p.path === link.pathname);
+    const target = routes.find((p) => href(p.path) === link.pathname);
     if (target) {
       event.preventDefault();
       navigate(target);
@@ -100,14 +108,18 @@ function App() {
       density={density}
       radius={radius}
       accent={accent}
+      buttonGradient={appearance.settings.buttonGradient}
       fontFamily={fontFamily(font)}
+      iconPack={appearance.settings.iconPack}
+      iconStroke={appearance.settings.iconStroke}
     >
       <div onClick={handleLink}>
         <a href="#main" className="skip-link">
           К содержанию
         </a>
         <Header page={page} appearance={appearance} navigate={navigate} />
-        <div className="doc-layout">
+        {page === home ? <Home appearance={appearance} /> : (
+        <div className={isIcons ? "doc-layout icon-layout" : "doc-layout"}>
           <aside className="left-rail">
             <Sidebar page={page} />
           </aside>
@@ -122,9 +134,14 @@ function App() {
             </div>
             <p className="doc-description">
               <InlineText>{page.description}</InlineText>
+              {page.slug === "icon" && <> <a className="underline underline-offset-4" href={href("/docs/icons")}>Все иконки</a></>}
             </p>
             {page === index ? (
               <Catalog />
+            ) : isIcons ? (
+              <Suspense fallback={<p role="status" className="mt-8 text-sm">Загружаем каталог…</p>}>
+                <IconBrowser />
+              </Suspense>
             ) : example ? (
               <ComponentPage page={page} example={example} />
             ) : (
@@ -137,8 +154,9 @@ function App() {
               </div>
             </footer>
           </main>
-          <Contents headings={headings} />
+          {!isIcons && <Contents headings={headings} />}
         </div>
+        )}
       </div>
     </EboboProvider>
   );

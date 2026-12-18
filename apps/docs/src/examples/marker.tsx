@@ -5,7 +5,7 @@ export default function Example() {
     <p className="max-w-sm text-sm">
       В отчёт вошли данные всех каналов.{" "}
       <Marker asChild>
-        <a href="/meridian.html#analytics">
+        <a href={import.meta.env.BASE_URL + "meridian.html#analytics"}>
           <MarkerContent>Источники</MarkerContent>
         </a>
       </Marker>

@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { Bell, ChartColumn, Clock3, LayoutDashboard, Moon, Plus, Search, Settings2, ShoppingBag, Sun, Zap, FileChartColumn } from "lucide-react";
+import { Bell, ChartColumn, Clock3, LayoutDashboard, Moon, Plus, Search, Settings2, ShoppingBag, Sun, Zap, FileChartColumn } from "@ebobo/ui/icons";
 import { toast } from "sonner";
 import {
   Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem,
@@ -132,7 +132,9 @@ export function Dashboard() {
   }
 
   return (
-    <EboboProvider theme={appearance.theme} density={appearance.density} accent={appearance.accent} fontFamily={fonts[appearance.typeface]}>
+    <EboboProvider theme={appearance.theme} density={appearance.density} accent={appearance.accent}
+      buttonGradient={appearance.buttonGradient}
+      fontFamily={fonts[appearance.typeface]} iconPack={appearance.iconPack} iconStroke={appearance.iconStroke}>
       <SidebarProvider style={{ "--sidebar-width": "220px" } as CSSProperties}>
         <a className="skip-link" href="#dashboard-content" onClick={(event) => {
           event.preventDefault();

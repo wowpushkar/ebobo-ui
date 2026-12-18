@@ -109,7 +109,10 @@ export function readExamples(): Examples {
   const checker = program.getTypeChecker();
   const result: Examples = {};
   for (const { slug, title } of components) {
-    const code = readFileSync(resolve(exampleDir, slug + ".tsx"), "utf8").trim();
+    const code = readFileSync(resolve(exampleDir, slug + ".tsx"), "utf8").trim()
+      .replaceAll("@ebobo/ui", "ebobo-ui")
+      .replaceAll("@ebobo/tokens", "ebobo-ui/tokens")
+      .replaceAll('import.meta.env.BASE_URL + "meridian.html', '"https://denpushkar.ru/ebobo-ui/meridian.html');
     const imports = ts
       .createSourceFile(slug + ".tsx", code, ts.ScriptTarget.Latest, true)
       .statements.filter(ts.isImportDeclaration)

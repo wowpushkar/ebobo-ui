@@ -7,7 +7,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@ebobo/ui";
-import { Inbox } from "lucide-react";
+import { Inbox } from "@ebobo/ui/icons";
 
 export default function Example() {
   return (

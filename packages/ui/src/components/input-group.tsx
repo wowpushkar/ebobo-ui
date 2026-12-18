@@ -1,5 +1,6 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
@@ -8,8 +9,8 @@ import { Button } from "./button.js"
 import { Input } from "./input.js"
 import { Textarea } from "./textarea.js"
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+function InputGroup({ iconPack, iconStroke, className, ...props }: IconSettings & React.ComponentProps<"div">) {
+  return withIcons({ iconPack, iconStroke },
     <div
       data-slot="input-group"
       role="group"

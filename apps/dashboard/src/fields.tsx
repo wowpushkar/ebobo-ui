@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { ru } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays } from "@ebobo/ui/icons";
 import {
   Button, Calendar, Label, Popover, PopoverContent, PopoverTrigger, Select, SelectContent, SelectItem,
   SelectTrigger, SelectValue,

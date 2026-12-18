@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { ArrowDown, ArrowDownUp, ArrowUp, Check, ChevronLeft, ChevronRight, CircleX, Clock3, Download, Ellipsis, Pencil, ShoppingBag } from "lucide-react";
+import { ArrowDown, ArrowDownUp, ArrowUp, Check, ChevronLeft, ChevronRight, CircleX, Clock3, Download, Ellipsis, Pencil, ShoppingBag } from "@ebobo/ui/icons";
 import { toast } from "sonner";
 import {
   Avatar, AvatarFallback, Badge, Button, Card, CardAction, CardContent, CardHeader, CardTitle, Checkbox,

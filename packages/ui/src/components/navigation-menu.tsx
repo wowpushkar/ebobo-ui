@@ -1,4 +1,5 @@
-import { ChevronDownIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { ChevronDown as ChevronDownIcon } from "../icons.js"
 import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
@@ -6,14 +7,16 @@ import { NavigationMenu as NavigationMenuPrimitive } from "radix-ui"
 
 
 function NavigationMenu({
+  iconPack,
+  iconStroke,
   className,
   children,
   viewport = true,
   ...props
-}: React.ComponentProps<typeof NavigationMenuPrimitive.Root> & {
+}: IconSettings & React.ComponentProps<typeof NavigationMenuPrimitive.Root> & {
   viewport?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <NavigationMenuPrimitive.Root
       data-slot="navigation-menu"
       data-viewport={viewport}
@@ -63,11 +66,13 @@ const navigationMenuTriggerStyle = cva(
 )
 
 function NavigationMenuTrigger({
+  iconPack,
+  iconStroke,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof NavigationMenuPrimitive.Trigger>) {
+  return withIcons({ iconPack, iconStroke },
     <NavigationMenuPrimitive.Trigger
       data-slot="navigation-menu-trigger"
       className={cn(navigationMenuTriggerStyle(), "group", className)}

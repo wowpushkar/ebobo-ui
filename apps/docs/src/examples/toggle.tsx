@@ -1,5 +1,5 @@
 import { Toggle } from "@ebobo/ui";
-import { Pin } from "lucide-react";
+import { Pin } from "@ebobo/ui/icons";
 
 export default function Example() {
   return (

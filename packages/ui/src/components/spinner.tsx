@@ -1,9 +1,10 @@
-import { Loader2Icon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { Loader2 as Loader2Icon } from "../icons.js"
 import { cn } from "../lib/utils.js"
 
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
-  return (
+function Spinner({ iconPack, iconStroke, className, ...props }: IconSettings & React.ComponentProps<"svg">) {
+  return withIcons({ iconPack, iconStroke },
     <Loader2Icon
       data-slot="spinner"
       role="status"

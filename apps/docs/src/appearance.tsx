@@ -1,23 +1,23 @@
 import { useState } from "react";
-import { Check, Monitor, Moon, RotateCcw, Sun } from "lucide-react";
-import { Button, Input, Label, NativeSelect, NativeSelectOption, cn } from "@ebobo/ui";
-import { radii, type Density, type Theme } from "@ebobo/tokens";
+import { Bell, CalendarDays, Check, Download, Monitor, Moon, RotateCcw, Search, Sun } from "@ebobo/ui/icons";
+import { Button, IconPicker, Input, Label, NativeSelect, NativeSelectOption, Switch, cn } from "@ebobo/ui";
+import { radii, resolveIconSettings, type Density, type Theme } from "@ebobo/tokens";
 
 export const defaults = {
   theme: "system" as Theme,
   density: "comfortable" as Density,
   accent: null as string | null,
+  buttonGradient: false,
   radius: String(radii.base),
   font: "system",
+  ...resolveIconSettings({}),
 };
 const storageKey = "ebobo-docs-appearance";
 export function useAppearance() {
   const [settings, setSettings] = useState(() => {
     try {
-      return {
-        ...defaults,
-        ...JSON.parse(localStorage.getItem(storageKey) ?? "{}"),
-      } as typeof defaults;
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
+      return { ...defaults, ...saved, ...resolveIconSettings(saved) } as typeof defaults;
     } catch {
       return defaults;
     }
@@ -42,8 +42,11 @@ export function providerCode({ settings: s }: Appearance) {
     "<EboboProvider",
     '  theme="' + s.theme + '"',
     s.accent && '  accent="' + s.accent + '"',
+    s.buttonGradient && "  buttonGradient",
     '  density="' + s.density + '"',
     '  radius="' + s.radius + '"',
+    '  iconPack="' + s.iconPack + '"',
+    '  iconStroke={' + s.iconStroke + '}',
     s.font !== "system" && '  fontFamily="' + fontFamily(s.font) + '"',
     ">",
     "  <App />",
@@ -53,7 +56,7 @@ export function providerCode({ settings: s }: Appearance) {
     .join("\n");
 }
 
-const swatches = [
+export const swatches = [
   ["Neutral", null],
   ["Синий", "#2563eb"],
   ["Фиолетовый", "#7c3aed"],
@@ -90,7 +93,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
             key={value}
             aria-pressed={s.theme === value}
             onClick={() => update({ theme: value })}
-            className="flex h-8 flex-1 items-center justify-center gap-1 rounded-md text-xs font-medium whitespace-nowrap aria-pressed:bg-background aria-pressed:shadow-sm"
+            className="flex h-8 flex-1 items-center justify-center gap-1 rounded-md text-xs font-medium whitespace-nowrap aria-pressed:bg-background aria-pressed:shadow-(--ebobo-shadow-control)"
           >
             <Icon size={14} />
             {name}
@@ -131,6 +134,10 @@ export function Settings({ appearance }: { appearance: Appearance }) {
         </div>
       </div>
       <div className="grid gap-2.5">
+        <Label className="min-h-8 justify-between">
+          Градиент основных кнопок
+          <Switch checked={s.buttonGradient} onCheckedChange={(buttonGradient) => update({ buttonGradient })} />
+        </Label>
         {(
           [
             [
@@ -179,6 +186,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
             </NativeSelect>
           </Label>
         ))}
+        <IconPicker iconPack={s.iconPack} iconStroke={s.iconStroke} onChange={update} />
       </div>
     </div>
   );
@@ -196,6 +204,17 @@ export function Sandbox({ appearance }: { appearance: Appearance }) {
           setDone(true);
         }}
       >
+        <div className="mb-3 grid gap-3" aria-label="Примеры размеров иконок">
+          {[12, 16, 24, 32].map((size) => (
+            <div key={size} className="flex items-center justify-between gap-1">
+              <span className="w-9 text-xs text-muted-foreground tabular-nums">{size} px</span>
+              <Search size={size} />
+              <CalendarDays size={size} />
+              <Bell size={size} />
+              <Download size={size} />
+            </div>
+          ))}
+        </div>
         <Label htmlFor="sandbox-name">Название отчёта</Label>
         <Input
           required

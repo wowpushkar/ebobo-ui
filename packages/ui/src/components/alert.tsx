@@ -1,3 +1,4 @@
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
@@ -19,11 +20,13 @@ const alertVariants = cva(
 )
 
 function Alert({
+  iconPack,
+  iconStroke,
   className,
   variant,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return (
+}: IconSettings & React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  return withIcons({ iconPack, iconStroke },
     <div
       data-slot="alert"
       role="alert"

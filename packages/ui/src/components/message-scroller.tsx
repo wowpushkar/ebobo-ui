@@ -1,6 +1,7 @@
 "use client"
 
-import { ArrowDownIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { ArrowDown as ArrowDownIcon } from "../icons.js"
 import * as React from "react"
 import {
   MessageScroller as MessageScrollerPrimitive,
@@ -19,10 +20,12 @@ function MessageScrollerProvider(
 }
 
 function MessageScroller({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof MessageScrollerPrimitive.Root>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof MessageScrollerPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke },
     <MessageScrollerPrimitive.Root
       data-slot="message-scroller"
       className={cn(
@@ -82,6 +85,8 @@ function MessageScrollerItem({
 }
 
 function MessageScrollerButton({
+  iconPack,
+  iconStroke,
   direction = "end",
   className,
   children,
@@ -89,9 +94,9 @@ function MessageScrollerButton({
   variant = "secondary",
   size = "icon-sm",
   ...props
-}: React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
+}: IconSettings & React.ComponentProps<typeof MessageScrollerPrimitive.Button> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <MessageScrollerPrimitive.Button
       data-slot="message-scroller-button"
       data-direction={direction}

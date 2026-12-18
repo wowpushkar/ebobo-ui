@@ -1,16 +1,19 @@
 "use client"
 
-import { CheckIcon, ChevronRightIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { Check as CheckIcon, ChevronRight as ChevronRightIcon } from "../icons.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { Menubar as MenubarPrimitive } from "radix-ui"
 
 
 function Menubar({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.Root>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof MenubarPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke },
     <MenubarPrimitive.Root
       data-slot="menubar"
       className={cn(
@@ -112,15 +115,17 @@ function MenubarItem({
 }
 
 function MenubarCheckboxItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   checked,
   inset,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.CheckboxItem> & {
+}: IconSettings & React.ComponentProps<typeof MenubarPrimitive.CheckboxItem> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <MenubarPrimitive.CheckboxItem
       data-slot="menubar-checkbox-item"
       data-inset={inset}
@@ -143,14 +148,16 @@ function MenubarCheckboxItem({
 }
 
 function MenubarRadioItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   inset,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.RadioItem> & {
+}: IconSettings & React.ComponentProps<typeof MenubarPrimitive.RadioItem> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <MenubarPrimitive.RadioItem
       data-slot="menubar-radio-item"
       data-inset={inset}
@@ -227,14 +234,16 @@ function MenubarSub({
 }
 
 function MenubarSubTrigger({
+  iconPack,
+  iconStroke,
   className,
   inset,
   children,
   ...props
-}: React.ComponentProps<typeof MenubarPrimitive.SubTrigger> & {
+}: IconSettings & React.ComponentProps<typeof MenubarPrimitive.SubTrigger> & {
   inset?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <MenubarPrimitive.SubTrigger
       data-slot="menubar-sub-trigger"
       data-inset={inset}

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Check, Copy, ChevronDown, Link, FileText } from "lucide-react";
+import { Check, Copy, ChevronDown, Link, FileText } from "@ebobo/ui/icons";
 import {
   Button,
   CodeBlock,

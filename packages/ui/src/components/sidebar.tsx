@@ -1,5 +1,6 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
@@ -22,7 +23,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "./tooltip.js"
-import { PanelLeftIcon } from "lucide-react"
+import { PanelLeft as PanelLeftIcon } from "../icons.js"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -53,6 +54,8 @@ function useSidebar() {
 }
 
 function SidebarProvider({
+  iconPack,
+  iconStroke,
   defaultOpen = true,
   open: openProp,
   onOpenChange: setOpenProp,
@@ -60,7 +63,7 @@ function SidebarProvider({
   style,
   children,
   ...props
-}: React.ComponentProps<"div"> & {
+}: IconSettings & React.ComponentProps<"div"> & {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
@@ -125,7 +128,7 @@ function SidebarProvider({
     [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
   )
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <SidebarContext.Provider value={contextValue}>
       <div
         data-slot="sidebar-wrapper"
@@ -149,6 +152,8 @@ function SidebarProvider({
 }
 
 function Sidebar({
+  iconPack,
+  iconStroke,
   side = "left",
   variant = "sidebar",
   collapsible = "offcanvas",
@@ -156,7 +161,7 @@ function Sidebar({
   children,
   dir,
   ...props
-}: React.ComponentProps<"div"> & {
+}: IconSettings & React.ComponentProps<"div"> & {
   side?: "left" | "right"
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
@@ -164,7 +169,7 @@ function Sidebar({
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
   if (collapsible === "none") {
-    return (
+    return withIcons({ iconPack, iconStroke },
       <div
         data-slot="sidebar"
         className={cn(
@@ -179,7 +184,7 @@ function Sidebar({
   }
 
   if (isMobile) {
-    return (
+    return withIcons({ iconPack, iconStroke },
       <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
           dir={dir}
@@ -204,7 +209,7 @@ function Sidebar({
     )
   }
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <div
       className="group peer hidden text-sidebar-foreground md:block"
       data-state={state}
@@ -251,13 +256,15 @@ function Sidebar({
 }
 
 function SidebarTrigger({
+  iconPack,
+  iconStroke,
   className,
   onClick,
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: IconSettings & React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar()
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <Button
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
@@ -488,6 +495,8 @@ const sidebarMenuButtonVariants = cva(
 )
 
 function SidebarMenuButton({
+  iconPack,
+  iconStroke,
   asChild = false,
   isActive = false,
   variant = "default",
@@ -495,7 +504,7 @@ function SidebarMenuButton({
   tooltip,
   className,
   ...props
-}: React.ComponentProps<"button"> & {
+}: IconSettings & React.ComponentProps<"button"> & {
   asChild?: boolean
   isActive?: boolean
   tooltip?: string | React.ComponentProps<typeof TooltipContent>
@@ -515,7 +524,7 @@ function SidebarMenuButton({
   )
 
   if (!tooltip) {
-    return button
+    return withIcons({ iconPack, iconStroke }, button)
   }
 
   if (typeof tooltip === "string") {
@@ -524,7 +533,7 @@ function SidebarMenuButton({
     }
   }
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
       <TooltipContent

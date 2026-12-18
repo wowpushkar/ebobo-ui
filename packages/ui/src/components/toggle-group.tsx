@@ -1,5 +1,6 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { type VariantProps } from "class-variance-authority"
 import { cn } from "../lib/utils.js"
@@ -20,6 +21,8 @@ const ToggleGroupContext = React.createContext<
 })
 
 function ToggleGroup({
+  iconPack,
+  iconStroke,
   className,
   variant,
   size,
@@ -27,12 +30,12 @@ function ToggleGroup({
   orientation = "horizontal",
   children,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
+}: IconSettings & React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
   VariantProps<typeof toggleVariants> & {
     spacing?: number
     orientation?: "horizontal" | "vertical"
   }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <ToggleGroupPrimitive.Root
       data-slot="toggle-group"
       data-variant={variant}
@@ -41,7 +44,7 @@ function ToggleGroup({
       data-orientation={orientation}
       style={{ "--gap": spacing } as React.CSSProperties}
       className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=0]:data-[variant=outline]:shadow-xs data-vertical:flex-col data-vertical:items-stretch",
+        "group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-md data-[spacing=0]:data-[variant=outline]:shadow-(--ebobo-shadow-control) data-vertical:flex-col data-vertical:items-stretch",
         className
       )}
       {...props}
@@ -56,16 +59,18 @@ function ToggleGroup({
 }
 
 function ToggleGroupItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   variant = "default",
   size = "default",
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
+}: IconSettings & React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
   VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext)
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
       data-variant={context.variant || variant}

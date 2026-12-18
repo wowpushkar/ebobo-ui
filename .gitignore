@@ -4,3 +4,8 @@ dist/
 .DS_Store
 
 .pnpm-store/
+
+/История чатов/
+.env
+.env.*
+.npmrc

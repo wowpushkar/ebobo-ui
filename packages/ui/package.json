@@ -14,6 +14,10 @@
     },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./src/tailwind.css",
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js"
+    },
     "./use-mobile": {
       "types": "./dist/hooks/use-mobile.d.ts",
       "import": "./dist/hooks/use-mobile.js"
@@ -32,7 +36,10 @@
   ],
   "dependencies": {
     "@base-ui/react": "1.9.0",
+    "@hugeicons/core-free-icons": "4.5.0",
+    "@hugeicons/react": "1.1.11",
     "@shadcn/react": "0.3.1",
+    "@tabler/icons-react": "3.59.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
@@ -61,5 +68,6 @@
     "tailwindcss": "4.3.5",
     "@tailwindcss/vite": "4.3.5",
     "vite": "8.4.2"
-  }
+  },
+  "license": "MIT"
 }

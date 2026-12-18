@@ -1,5 +1,5 @@
 import { Button, Tooltip, TooltipContent, TooltipTrigger } from "@ebobo/ui";
-import { Download } from "lucide-react";
+import { Download } from "@ebobo/ui/icons";
 
 export default function Example() {
   return (

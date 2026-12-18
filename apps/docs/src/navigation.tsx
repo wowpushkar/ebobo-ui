@@ -1,5 +1,7 @@
+import { repo } from "./access";
+import { href } from "./links";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Box, FileText, Menu, Moon, Search, SlidersHorizontal, Sun } from "lucide-react";
+import { ArrowUpRight, Box, FileText, Menu, Moon, Search, SlidersHorizontal, Sun } from "@ebobo/ui/icons";
 import {
   Button,
   Command,
@@ -29,7 +31,7 @@ import { Settings, type Appearance } from "./appearance";
 
 function Logo() {
   return (
-    <a href={index.path} className="brand">
+    <a href={href("/")} className="brand">
       <svg viewBox="257 257 1018 525" width="38" height="22" aria-hidden className="dark:invert">
         <image href={logo} width="1536" height="1024" />
       </svg>
@@ -60,7 +62,7 @@ export function Sidebar({ page, onClose }: { page: Page; onClose?: () => void })
           <ul>
             {group.map((item) => (
               <li key={item.slug}>
-                <a href={item.path} onClick={onClose} aria-current={page === item ? "page" : undefined}>
+                <a href={href(item.path)} onClick={onClose} aria-current={page === item ? "page" : undefined}>
                   {item.title}
                   {latest.includes(item) && <span className="new-dot" aria-label="Новое" />}
                 </a>
@@ -68,7 +70,9 @@ export function Sidebar({ page, onClose }: { page: Page; onClose?: () => void })
             ))}
             {group === sections && (
               <li>
-                <a href="/meridian.html" target="_blank" rel="noopener">
+                <a href={repo}>GitHub <ArrowUpRight size={14} /></a>
+                <a href="https://denpushkar.ru/">Денис Пушкарь <ArrowUpRight size={14} /></a>
+                <a href={href("/meridian.html")} target="_blank" rel="noopener">
                   Меридиан <ArrowUpRight size={14} />
                 </a>
               </li>
@@ -196,11 +200,12 @@ export function Header({
           </SheetContent>
         </Sheet>
         <Logo />
+        <a className="author-link" href="https://denpushkar.ru/">Денис Пушкарь <ArrowUpRight size={13} /></a>
         <nav className="top-links" aria-label="Основная навигация">
           {[index, ...guides.slice(1)].map((item) => (
             <a
               key={item.slug}
-              href={item.path}
+              href={href(item.path)}
               aria-current={
                 item === page || (item === index && components.includes(page)) ? "page" : undefined
               }
@@ -211,6 +216,7 @@ export function Header({
         </nav>
         <div className="top-actions">
           <SearchDialog navigate={navigate} />
+          <a className="github-link" href={repo} target="_blank" rel="noopener">GitHub <ArrowUpRight size={14} /></a>
           <span className="mx-1.5 hidden h-4 border-l sm:block" />
           <Button
             size="icon-sm"
@@ -243,7 +249,7 @@ export function Header({
 
 function Meridian() {
   return (
-    <a className="meridian" href="/meridian.html" target="_blank" rel="noopener">
+    <a className="meridian" href={href("/meridian.html")} target="_blank" rel="noopener">
       <span className="flex items-center justify-between font-semibold tracking-tight">
         Меридиан
         <ArrowUpRight size={17} />

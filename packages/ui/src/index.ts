@@ -1,6 +1,10 @@
 "use client";
 
 export { EboboProvider, useEboboTheme, useResolvedTheme, type EboboProviderProps } from "./provider.js";
+export { IconProvider, useIconSettings, type IconSettings } from "./icon-provider.js";
+export type { IconPack } from "@ebobo/tokens";
+export { createIcon, type IconSources, type IconProps } from "./create-icon.js";
+export { Icon, IconPicker, type IconName } from "./components/icon.js";
 export { cn } from "./lib/utils.js";
 
 export * from "./components/accordion.js";

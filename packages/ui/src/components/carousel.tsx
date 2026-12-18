@@ -1,6 +1,7 @@
 "use client"
 
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
+import { withIcons, type IconSettings } from "../icon-provider.js"
+import { ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from "../icons.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import useEmblaCarousel, {
@@ -43,6 +44,8 @@ function useCarousel() {
 }
 
 function Carousel({
+  iconPack,
+  iconStroke,
   orientation = "horizontal",
   opts,
   setApi,
@@ -50,7 +53,7 @@ function Carousel({
   className,
   children,
   ...props
-}: React.ComponentProps<"div"> & CarouselProps) {
+}: IconSettings & React.ComponentProps<"div"> & CarouselProps) {
   const [carouselRef, api] = useEmblaCarousel(
     {
       ...opts,
@@ -104,7 +107,7 @@ function Carousel({
     }
   }, [api, onSelect])
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <CarouselContext.Provider
       value={{
         carouselRef,
@@ -172,14 +175,16 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function CarouselPrevious({
+  iconPack,
+  iconStroke,
   className,
   variant = "outline",
   size = "icon-sm",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: IconSettings & React.ComponentProps<typeof Button>) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel()
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <Button
       data-slot="carousel-previous"
       variant={variant}
@@ -204,14 +209,16 @@ function CarouselPrevious({
 }
 
 function CarouselNext({
+  iconPack,
+  iconStroke,
   className,
   variant = "outline",
   size = "icon-sm",
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: IconSettings & React.ComponentProps<typeof Button>) {
   const { orientation, scrollNext, canScrollNext } = useCarousel()
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <Button
       data-slot="carousel-next"
       variant={variant}

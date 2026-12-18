@@ -9,9 +9,9 @@
     "build": "pnpm typecheck && vite build --base ./ && node scripts/standalone.mjs dist ebobo-dashboard.html THIRD_PARTY_NOTICES.txt"
   },
   "dependencies": {
+    "@ebobo/tokens": "workspace:*",
     "@ebobo/ui": "workspace:*",
     "date-fns": "4.4.0",
-    "lucide-react": "1.88.0",
     "react": "19.3.1",
     "react-day-picker": "10.0.2",
     "react-dom": "19.3.1",
@@ -22,5 +22,6 @@
     "@tailwindcss/vite": "4.3.5",
     "tailwindcss": "4.3.5",
     "vite": "8.4.2"
-  }
+  },
+  "license": "MIT"
 }

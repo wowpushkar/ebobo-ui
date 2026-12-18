@@ -1,16 +1,19 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "./button.js"
-import { XIcon } from "lucide-react"
+import { X as XIcon } from "../icons.js"
 
 function Dialog({
+  iconPack,
+  iconStroke,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
+}: IconSettings & React.ComponentProps<typeof DialogPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke }, <DialogPrimitive.Root data-slot="dialog" {...props} />)
 }
 
 function DialogTrigger({
@@ -48,14 +51,16 @@ function DialogOverlay({
 }
 
 function DialogContent({
+  iconPack,
+  iconStroke,
   className,
   children,
   showCloseButton = true,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
+}: IconSettings & React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content

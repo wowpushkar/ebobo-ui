@@ -1,14 +1,15 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import { useEboboTheme } from "../provider.js"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
-import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from "lucide-react"
+import { CircleCheck as CircleCheckIcon, Info as InfoIcon, Loader2 as Loader2Icon, OctagonX as OctagonXIcon, TriangleAlert as TriangleAlertIcon } from "../icons.js"
 
-const Toaster = ({ ...props }: ToasterProps) => {
+function Toaster({ iconPack, iconStroke, ...props }: IconSettings & ToasterProps) {
   const theme = useEboboTheme()
 
-  return (
+  return withIcons({ iconPack, iconStroke },
     <Sonner
       theme={theme}
       className="toaster group"

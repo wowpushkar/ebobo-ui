@@ -1,15 +1,18 @@
 "use client"
 
+import { withIcons, type IconSettings } from "../icon-provider.js"
 import * as React from "react"
 import { cn } from "../lib/utils.js"
 import { Select as SelectPrimitive } from "radix-ui"
 
-import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import { Check as CheckIcon, ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from "../icons.js"
 
 function Select({
+  iconPack,
+  iconStroke,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+}: IconSettings & React.ComponentProps<typeof SelectPrimitive.Root>) {
+  return withIcons({ iconPack, iconStroke }, <SelectPrimitive.Root data-slot="select" {...props} />)
 }
 
 function SelectGroup({
@@ -32,19 +35,21 @@ function SelectValue({
 }
 
 function SelectTrigger({
+  iconPack,
+  iconStroke,
   className,
   size = "default",
   children,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {
+}: IconSettings & React.ComponentProps<typeof SelectPrimitive.Trigger> & {
   size?: "sm" | "default"
 }) {
-  return (
+  return withIcons({ iconPack, iconStroke },
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-(--ebobo-shadow-control) disabled:shadow-none transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-9 data-[size=sm]:h-8 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -109,11 +114,13 @@ function SelectLabel({
 }
 
 function SelectItem({
+  iconPack,
+  iconStroke,
   className,
   children,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof SelectPrimitive.Item>) {
+  return withIcons({ iconPack, iconStroke },
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
@@ -146,10 +153,12 @@ function SelectSeparator({
 }
 
 function SelectScrollUpButton({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof SelectPrimitive.ScrollUpButton>) {
+  return withIcons({ iconPack, iconStroke },
     <SelectPrimitive.ScrollUpButton
       data-slot="select-scroll-up-button"
       className={cn(
@@ -164,10 +173,12 @@ function SelectScrollUpButton({
 }
 
 function SelectScrollDownButton({
+  iconPack,
+  iconStroke,
   className,
   ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
-  return (
+}: IconSettings & React.ComponentProps<typeof SelectPrimitive.ScrollDownButton>) {
+  return withIcons({ iconPack, iconStroke },
     <SelectPrimitive.ScrollDownButton
       data-slot="select-scroll-down-button"
       className={cn(

@@ -10,15 +10,19 @@
     "build": "pnpm --filter @ebobo/ui... build",
     "pack:packages": "pnpm build && pnpm --filter @ebobo/ui... pack --pack-destination dist/releases",
     "typecheck": "pnpm build && pnpm -r typecheck",
+    "test:icons": "pnpm build && node --test packages/ui/test/icons.test.mjs apps/docs/test/icon-catalog.test.mjs",
     "dashboard": "pnpm build && pnpm --filter @ebobo/dashboard dev",
     "build-dashboard": "pnpm --filter @ebobo/dashboard... build",
     "docs": "pnpm build-dashboard && pnpm --filter @ebobo/docs dev",
-    "build-docs": "pnpm build-dashboard && pnpm --filter @ebobo/docs build"
+    "build-docs": "pnpm build-dashboard && pnpm --filter @ebobo/docs build",
+    "pack:public": "pnpm build && node apps/docs/server/release.mjs && pnpm --dir dist/npm pack --pack-destination ../public",
+    "build:site": "pnpm pack:public && pnpm build-docs && node scripts/site.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "typescript": "~6.0.0"
-  }
+  },
+  "license": "MIT"
 }

@@ -20,7 +20,7 @@ export default function Example() {
       </CardContent>
       <CardFooter>
         <Button variant="outline" size="sm" asChild>
-          <a href="/meridian.html#report">Открыть отчёт</a>
+          <a href={import.meta.env.BASE_URL + "meridian.html#report"}>Открыть отчёт</a>
         </Button>
       </CardFooter>
     </Card>

@@ -1,3 +1,4 @@
+import { installation, mcp, website } from "./access.ts";
 import { descriptions } from "./descriptions.ts";
 
 export type Prop = { name: string; type: string; required: boolean; initial?: string };
@@ -21,7 +22,7 @@ export const components: Page[] = descriptions.map(([slug, title, description]) 
   sections: [],
 }));
 
-export const latest = components.filter(({ slug }) => ["code-block", "trace"].includes(slug));
+export const latest = components.filter(({ slug }) => ["icon", "code-block", "trace"].includes(slug));
 export const index: Page = {
   slug: "components",
   title: "Компоненты",
@@ -34,48 +35,28 @@ export const index: Page = {
 };
 
 export const guides: Page[] = [
+  installation,
   {
-    slug: "installation",
-    title: "Установка",
-    path: "/docs/installation",
+    slug: "icons",
+    title: "Иконки",
+    path: "/docs/icons",
     description:
-      "Ebobo UI работает с React 19 и TypeScript. Для подключения нужны пакеты @ebobo/ui и @ebobo/tokens одной версии.",
+      "Lucide, Tabler и Hugeicons Free. Нажми на иконку, чтобы скопировать импорт и JSX с выбранными параметрами.",
     sections: [
       {
+        id: "catalog",
+        title: "Каталог",
+        text: "Поиск по названию, тегам и категориям. Размер и толщина меняются только в каталоге. У залитых иконок Tabler толщина фиксирована.",
+      },
+      {
+        id: "comparison",
+        title: "Сравнение",
+        text: "Открой вкладку «Сравнение» и введи название иконки из любого набора. В каждой строке показаны три контурных варианта с общим размером и толщиной. Нажми на нужный вариант, чтобы скопировать его код.",
+      },
+      {
         id: "packages",
-        title: "Пакеты",
-        text: "В корне репозитория запусти сборку. Скопируй оба архива из dist/releases в каталог vendor своего приложения.",
-        code: "pnpm install\npnpm pack:packages",
-        language: "bash",
-      },
-      {
-        id: "install",
-        title: "В проекте",
-        text: "Выполни команду в каталоге приложения. React и React DOM должны быть установлены в проекте.",
-        code: "pnpm add ./vendor/ebobo-ui-*.tgz ./vendor/ebobo-tokens-*.tgz",
-        language: "bash",
-      },
-      {
-        id: "provider",
         title: "Подключение",
-        text: "Один EboboProvider в корне приложения управляет темой страницы, включая диалоги и выпадающие меню.",
-        code: `import { Button, EboboProvider } from "@ebobo/ui";
-import "@ebobo/ui/styles.css";
-
-export function App() {
-  return (
-    <EboboProvider theme="system">
-      <Button>Сохранить</Button>
-    </EboboProvider>
-  );
-}`,
-      },
-      {
-        id: "tailwind",
-        title: "Tailwind CSS 4",
-        text: "В примерах используются классы Tailwind для раскладки. Если проект работает с Tailwind, замени импорт готового styles.css этими строками в основном CSS.",
-        code: '@import "tailwindcss";\n@import "@ebobo/ui/tailwind.css";',
-        language: "css",
+        text: "Используй lucide-react, @tabler/icons-react или @hugeicons/react вместе с @hugeicons/core-free-icons. Для автоматической смены набора в EboboProvider смотри компонент Icon.",
       },
     ],
   },
@@ -91,7 +72,59 @@ export function App() {
         id: "provider",
         title: "EboboProvider",
         text: "Режим system следует за темой ОС. Акцент задаётся цветом HEX из шести цифр. Значение null возвращает нейтральную палитру. Цвет текста на заливке рассчитывается автоматически.",
-        code: '<EboboProvider theme="system" accent="#4263EB" density="comfortable" radius="0.625rem">\n  <App />\n</EboboProvider>',
+        code: '<EboboProvider theme="system" iconPack="lucide" iconStroke={2}>\n  <App />\n</EboboProvider>',
+      },
+      {
+        id: "buttons",
+        title: "Заливка кнопок",
+        text: "По умолчанию заливка сплошная. Включи buttonGradient в EboboProvider, чтобы добавить градиент всем основным кнопкам. Свойство gradient на отдельной кнопке имеет приоритет. Тень подстраивается под цвет заливки.",
+        code: `<EboboProvider accent="#2563eb" buttonGradient>
+  <Button>Сохранить</Button>
+  <Button gradient={false}>Продолжить</Button>
+</EboboProvider>`,
+      },
+      {
+        id: "icons",
+        title: "Набор иконок",
+        text: "Доступны lucide, tabler и hugeicons. По умолчанию выбран Lucide с толщиной 2 на сетке 24 × 24. Иконка наследует набор и толщину независимо. Ближайшее заданное значение имеет приоритет, в том числе в выпадающих меню и диалогах.",
+        code: `import { Button, IconProvider, Spinner } from "ebobo-ui";
+import { Download } from "ebobo-ui/icons";
+
+export function Report() {
+  return (
+    <IconProvider iconPack="hugeicons" iconStroke={1.5}>
+      <Button iconPack="tabler">
+        <Download /> Скачать
+      </Button>
+      <Spinner aria-label="Загрузка" />
+    </IconProvider>
+  );
+}`,
+      },
+      {
+        id: "native-icons",
+        title: "Свойства библиотек",
+        text: "Для известных иконок используй именованные импорты из ebobo-ui/icons. Для динамического имени есть компонент Icon. Свойства lucideProps, tablerProps и hugeiconsProps передаются только выбранной библиотеке. Встроенный набор Hugeicons использует бесплатный стиль Stroke Rounded.",
+        code: `import { Bell } from "ebobo-ui/icons";
+
+<Bell
+  lucideProps={{ nonScalingStroke: true }}
+  tablerProps={{ stroke: 1.75 }}
+  hugeiconsProps={{ primaryColor: "currentColor", strokeWidth: 1.5 }}
+/>`,
+      },
+      {
+        id: "custom-icons",
+        title: "Своя иконка",
+        text: "Для новой роли подключи исходные пакеты к приложению и передай в createIcon три именованных импорта. Для залитых иконок Tabler толщина контура не применяется.",
+        code: `import { createIcon } from "ebobo-ui";
+import { Heart } from "lucide-react";
+import { IconHeartFilled } from "@tabler/icons-react";
+import { FavouriteIcon } from "@hugeicons/core-free-icons";
+
+const Favorite = createIcon({
+  lucide: Heart, tabler: IconHeartFilled, hugeicons: FavouriteIcon,
+});`,
       },
       {
         id: "font",
@@ -116,10 +149,15 @@ export function App() {
       { id: "layout", title: "Отступы и радиусы" },
       { id: "sizes", title: "Высоты контролов" },
       {
+        id: "icons",
+        title: "Иконки",
+        text: "Токен icons.pack задаёт набор по умолчанию. Толщина icons.stroke доступна в CSS через --ebobo-icon-stroke. В настройках можно выбрать значение от 1 до 3 с шагом 0,25.",
+      },
+      {
         id: "usage",
         title: "Подключение",
-        text: "Стили библиотеки уже содержат токены. Отдельно их можно подключить из @ebobo/tokens/styles.css. Значения доступны в @ebobo/tokens/tokens.json и в TypeScript.",
-        code: 'import { colors, controlHeights, font, radii, spacing } from "@ebobo/tokens";',
+        text: "Стили библиотеки уже содержат токены. Отдельно их можно подключить из ebobo-ui/tokens.css. Значения доступны в ebobo-ui/tokens.json и в TypeScript.",
+        code: 'import { colors, controlHeights, controlShadows, buttonGradient, font, icons, radii, spacing } from "ebobo-ui/tokens";',
         language: "ts",
       },
       {
@@ -136,47 +174,14 @@ export function App() {
       },
     ],
   },
-  {
-    slug: "mcp",
-    title: "MCP",
-    path: "/docs/mcp",
-    description:
-      "Подключи каталог Ebobo UI к Codex, чтобы агент находил компоненты, читал их свойства и брал код из примеров.",
-    sections: [
-      {
-        id: "start",
-        title: "Запуск",
-        text: "В корне репозитория запусти локальный каталог. Сервер MCP доступен по адресу http://127.0.0.1:6006/mcp, пока работает команда.",
-        language: "bash",
-        code: "pnpm docs",
-      },
-      {
-        id: "codex",
-        title: "Подключение к Codex",
-        text: "Если ebobo-ui уже подключён, повторять команду не нужно.",
-        code: "codex mcp add ebobo-ui --url http://127.0.0.1:6006/mcp",
-        language: "bash",
-      },
-      {
-        id: "tools",
-        title: "Инструменты",
-        text: "docs-list возвращает каталог. docs-show принимает id страницы и отдаёт её описание, свойства и пример. docs-show-story возвращает исходный код по storyId.",
-      },
-      {
-        id: "task",
-        title: "Пример запроса",
-        code: "Найди в Ebobo UI компоненты Data Table, Select и Date Picker. Собери таблицу заказов с фильтрами по статусу и дате.",
-        language: "text",
-      },
-    ],
-  },
+  mcp,
 ];
 export const sections = [guides[0], index, ...guides.slice(1)];
 export const pages = [...sections, ...components];
 
 export function pageMarkdown(page: Page, example?: Example) {
   const blocks = ["# " + page.title, page.description];
-  if (page === index) blocks.push(components.map((c) => `- [${c.title}](${c.path})`).join("\n"));
+  if (page === index) blocks.push(components.map((c) => `- [${c.title}](${website}${c.path}/)`).join("\n"));
   else
     for (const section of page.sections) {
       blocks.push("## " + section.title);

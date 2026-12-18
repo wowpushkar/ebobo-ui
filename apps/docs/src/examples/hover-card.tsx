@@ -4,7 +4,7 @@ export default function Example() {
   return (
     <HoverCard>
       <HoverCardTrigger asChild>
-        <a href="/meridian.html#activity" className="underline underline-offset-4">
+        <a href={import.meta.env.BASE_URL + "meridian.html#activity"} className="underline underline-offset-4">
           Алекс Ким
         </a>
       </HoverCardTrigger>
