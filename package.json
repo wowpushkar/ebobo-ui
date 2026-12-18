@@ -10,10 +10,10 @@
     "build": "pnpm --filter @ebobo/ui... build",
     "pack:packages": "pnpm build && pnpm --filter @ebobo/ui... pack --pack-destination dist/releases",
     "typecheck": "pnpm build && pnpm -r typecheck",
-    "storybook": "pnpm build && pnpm --filter @ebobo/storybook storybook",
-    "build-storybook": "pnpm --filter @ebobo/storybook... build",
     "dashboard": "pnpm build && pnpm --filter @ebobo/dashboard dev",
-    "build-dashboard": "pnpm --filter @ebobo/dashboard... build"
+    "build-dashboard": "pnpm --filter @ebobo/dashboard... build",
+    "docs": "pnpm build-dashboard && pnpm --filter @ebobo/docs dev",
+    "build-docs": "pnpm build-dashboard && pnpm --filter @ebobo/docs build"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
