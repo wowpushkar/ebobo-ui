@@ -9,7 +9,7 @@ const tablerNames: Record<string, string> = {
   ListFilter: "Filter", Monitor: "DeviceDesktop", OctagonX: "AlertOctagon",
   PanelLeft: "LayoutSidebar", RotateCcw: "Restore", RussianRuble: "CurrencyRuble",
   SendHorizontal: "Send", Settings2: "AdjustmentsHorizontal", Sheet: "Table",
-  SlidersHorizontal: "AdjustmentsHorizontal", Zap: "Bolt",
+  SlidersHorizontal: "AdjustmentsHorizontal", Shuffle: "ArrowsShuffle", Zap: "Bolt",
   AlarmClock: "Alarm", AlarmClockOff: "AlarmOff",
   AtSign: "At", Banknote: "CashBanknote", BookOpen: "Book", DollarSign: "CurrencyDollar",
   EllipsisVertical: "DotsVertical", Euro: "CurrencyEuro", FastForward: "PlayerSkipForward",

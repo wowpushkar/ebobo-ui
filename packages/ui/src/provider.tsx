@@ -87,6 +87,10 @@ function themeProperties(name: ThemeName, resolved: ResolvedTheme, accent?: stri
     "--primary-foreground": foreground,
     "--ebobo-button-hover-ink": name === "monochrome" && !accent ? "var(--background)" : button.hover,
     "--ebobo-button-highlight": button.highlight,
+    "--ebobo-switch-shadow": name === "vanilla-pizda" ? "0 0 #0000" : "initial",
+    "--ebobo-switch-ring": name === "vanilla-pizda" ? "0px" : "initial",
+    "--ebobo-switch-thumb": name === "vanilla-pizda" ? "#ffffff" : "initial",
+    "--ebobo-switch-thumb-shadow": name === "vanilla-pizda" ? "0 1px 2px rgb(0 0 0 / 12%)" : "initial",
     // Only create the moving layer for a mesh fill. The tint remains the reduced-motion fallback.
     "--ebobo-mesh-flow": mesh && motion?.hover !== "shade" && intensity > 0 ? '""' : "none",
     "--ebobo-mesh-speed": String(motion?.speed ?? defaultMesh.speed),
@@ -99,11 +103,11 @@ function themeProperties(name: ThemeName, resolved: ResolvedTheme, accent?: stri
     "--ebobo-primary-ink": mesh?.ink[resolved],
     "--ebobo-button-fill": (buttonGradient ?? !!mesh) ? "var(--ebobo-primary-image, var(--ebobo-button-gradient))" : "none",
     "--chart-1": mesh?.ink[resolved] ?? accentColor,
-    "--ring": ink,
+    "--ring": accentColor,
     "--accent-link": ink,
     "--sidebar-primary": accentColor,
     "--sidebar-primary-foreground": foreground,
-    "--sidebar-ring": ink,
+    "--sidebar-ring": accentColor,
   };
 }
 

@@ -32,9 +32,7 @@ import { Settings, type Appearance } from "./appearance";
 function Logo() {
   return (
     <a href={href("/")} className="brand">
-      <svg viewBox="257 257 1018 525" width="38" height="22" aria-hidden className="dark:invert">
-        <image href={logo} width="1536" height="1024" />
-      </svg>
+      <img src={logo} width={32} height={32} alt="" className="dark:invert" />
       Ebobo UI
     </a>
   );
@@ -70,6 +68,7 @@ export function Sidebar({ page, onClose }: { page: Page; onClose?: () => void })
             ))}
             {group === sections && (
               <li>
+                <a href={href("/gradient/")}>Генератор градиентов <ArrowUpRight size={14} /></a>
                 <a href={repo}>GitHub <ArrowUpRight size={14} /></a>
                 <a href="https://denpushkar.ru/">Денис Пушкарь <ArrowUpRight size={14} /></a>
                 <a href={href("/meridian.html")} target="_blank" rel="noopener">

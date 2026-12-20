@@ -2,11 +2,13 @@
 
 Я Денис Пушкарь, дизайнер и вайбкодер. Я сделал Ebobo UI, чтобы каждый мог бесплатно собирать интерфейсы для любых задач. Бери компоненты целиком, меняй под свой продукт или собирай на их основе собственную дизайн-систему. Можно использовать в личных и коммерческих проектах.
 
-[Сайт](https://denpushkar.ru/ebobo-ui/) · [Компоненты](https://denpushkar.ru/ebobo-ui/docs/components/) · [Подключение MCP](https://denpushkar.ru/ebobo-ui/docs/mcp/) · [Демо «Меридиан»](https://denpushkar.ru/ebobo-ui/meridian.html) · [npm](https://www.npmjs.com/package/ebobo-ui)
+[Сайт](https://denpushkar.ru/ebobo-ui/) · [Компоненты](https://denpushkar.ru/ebobo-ui/docs/components/) · [Генератор градиентов](https://denpushkar.ru/ebobo-ui/gradient/) · [Changelog](https://denpushkar.ru/ebobo-ui/docs/changelog/) · [Подключение MCP](https://denpushkar.ru/ebobo-ui/docs/mcp/) · [Демо «Меридиан»](https://denpushkar.ru/ebobo-ui/meridian.html) · [npm](https://www.npmjs.com/package/ebobo-ui)
 
 Ebobo UI работает с React 19 и TypeScript. В наборе 64 семейства компонентов и 3 готовые композиции, три темы, токены, иконки Lucide, Tabler и Hugeicons Free и MCP-сервер с документацией.
 
 В [каталоге](https://denpushkar.ru/ebobo-ui/docs/components/) открой «Конструктор», чтобы менять свойства и копировать TSX. Во вкладке «Все варианты» сравни, например, размеры или стили кнопки. Тема и набор иконок над примером действуют только на этот пример.
+
+В [Input](https://denpushkar.ru/ebobo-ui/docs/components/input/) для `type="password"` кнопка показа пароля включена по умолчанию. Отключить её можно через `passwordToggle={false}`. Для российского номера передай `type="tel" mask="phone-ru"`.
 
 Лицензия [MIT](https://github.com/wowpushkar/ebobo-ui/blob/main/LICENSE). При распространении сохрани текст лицензии и [уведомления об авторских правах](https://github.com/wowpushkar/ebobo-ui/blob/main/THIRD_PARTY_NOTICES.txt).
 
@@ -18,7 +20,7 @@ Ebobo UI работает с React 19 и TypeScript. В наборе 64 семе
 npm install ebobo-ui
 ```
 
-Можно также установить [архив релиза](https://denpushkar.ru/ebobo-ui/ebobo-ui-0.4.0.tgz) командой `npm install ./ebobo-ui-0.4.0.tgz`.
+Можно также установить [архив релиза](https://denpushkar.ru/ebobo-ui/ebobo-ui-0.5.0.tgz) командой `npm install ./ebobo-ui-0.5.0.tgz`.
 
 ```tsx
 import { Button, EboboProvider } from "ebobo-ui";
@@ -68,7 +70,7 @@ export function App() {
 
 ## Кнопки и переключатели
 
-`<Button />` и `<Button variant="primary" />` задают основную кнопку. Прежнее имя `variant="default"` поддерживается для совместимости. Основная кнопка наследует заливку темы. Во всех темах у неё есть мягкая тень в цвет акцента из токена `controlShadows.primary`.
+`<Button />` и `<Button variant="primary" />` задают основную кнопку. Прежнее имя `variant="default"` поддерживается для совместимости. Основная кнопка наследует заливку темы. Токен `controlShadows.primary` по умолчанию использует ту же тень `shadow-xs`, что и `outline`.
 
 Градиент можно включить через `<EboboProvider buttonGradient>` для всего проекта или через `gradient` у отдельной основной кнопки. Для своего градиента переопредели `--ebobo-button-gradient`.
 
@@ -79,6 +81,15 @@ export function App() {
 <Switch variant="ios" aria-label="Уведомления" />
 <Switch variant="ios" size="sm" aria-label="Звук" />
 ```
+
+## Риски на Slider
+
+```tsx
+<Slider aria-label="Скидка" defaultValue={[15, 60]} step={null}
+  marks={{ 0: "0%", 15: "15%", 35: "35%", 60: "60%", 100: { label: "100%", style: { fontWeight: 600 } } }} />
+```
+
+`marks` задаёт опорные значения. Подпись принимает React-узел или объект с `label`, `className` и `style`. Нажатие на подпись перемещает ближайший бегунок. При `step={null}` с отметками можно выбрать только их, `min` и `max`. Числовой шаг добавляет промежуточные значения. Включи `dots`, чтобы показать их на шкале. При числе шагов больше 200 промежуточные риски прореживаются без изменения шага. `showLabels={false}` скрывает подписи, `included={false}` отключает заливку диапазона.
 
 ## Иконки
 
@@ -118,7 +129,7 @@ export function Report() {
 Установи Node.js 24 с npm. MCP-клиент сам запускает локальный сервер, который отдаёт встроенные примеры и свойства компонентов. Секреты и доступ к репозиторию не нужны.
 
 ```sh
-codex mcp add ebobo-ui -- npx -y ebobo-ui@0.4.0 mcp
+codex mcp add ebobo-ui -- npx -y ebobo-ui@0.5.0 mcp
 codex mcp list
 ```
 

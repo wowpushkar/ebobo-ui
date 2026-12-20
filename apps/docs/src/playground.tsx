@@ -7,7 +7,7 @@ import { ChevronUp, CodeXml, RotateCcw } from "@ebobo/ui/icons";
 import { iconPacks, themes } from "@ebobo/tokens";
 import playgrounds from "virtual:playgrounds";
 import { type Example } from "./catalog";
-import { choices, exampleCode, initialValues, type Value, type Values, type Fields } from "./controls";
+import { choices, exampleCode, initialValues, inputTypeOnly, sampleValues, type Value, type Values, type Fields } from "./controls";
 import { CopyCode } from "./ui";
 
 type Configured = ComponentType<{ args: Values; prefix: string }>;
@@ -21,10 +21,12 @@ const examples = Object.fromEntries(Object.keys(playgrounds).map((slug) => {
 const modes = { example: "Пример", playground: "Конструктор", variants: "Все варианты" };
 type Mode = keyof typeof modes;
 const title: Record<string, string> = {
-  text: "Текст", title: "Заголовок", fill: "Заливка", invalid: "aria-invalid",
+  text: "Текст", title: "Заголовок", fill: "Заливка", invalid: "aria-invalid", phoneMask: "Маска +7",
+  passwordToggle: "Кнопка показа пароля",
 };
 const fills: Record<string, string> = { project: "Из темы", solid: "Сплошная", gradient: "Градиент" };
 function display(name: string, value: Value) {
+  if (name === "step" && value === null) return "null · по рискам";
   return name === "fill" ? fills[String(value)] : String(value);
 }
 
@@ -102,7 +104,7 @@ function currentMode(): Mode {
 export function Preview({ slug, example, project }: { slug: string; example: Example; project: ThemeSettings }) {
   const { Demo, Sample } = examples[slug];
   const { fields, template } = playgrounds[slug];
-  const [values, setValues] = useState(() => initialValues(fields));
+  const [values, setValues] = useState(() => sampleValues(slug, initialValues(fields)));
   const [mode, setMode] = useState(currentMode);
   const [expanded, setExpanded] = useState(false);
   const [key, setKey] = useState(0);
@@ -114,11 +116,20 @@ export function Preview({ slug, example, project }: { slug: string; example: Exa
   const hasIcons = example.imports.includes("ebobo-ui/icons") ||
     example.parts.some((part) => part.props.some((p) => p.name === "iconPack"));
   const comparing = mode === "variants";
-  const axes = Object.keys(fields).filter((name) => choices(fields[name]).length > 1);
+  const axes = Object.keys(fields).filter((name) => choices(fields[name]).length > 1 &&
+    (!inputTypeOnly[name] || values.type === inputTypeOnly[name]) && (name !== "readOnly" || values.type !== "file"));
   const first = ["variant", "size", "type", "orientation"].find((name) => axes.includes(name)) ?? axes[0];
   const [axis, setAxis] = useState(first);
   const primary = values.variant === "primary" || (comparing && axis === "variant");
   const visible = { ...fields };
+  if (slug === "input" && (values.placeholder === null || (comparing && axis === "type"))) delete visible.placeholder;
+  if (slug === "input" && !(comparing && axis === "type")) {
+    for (const [name, type] of Object.entries(inputTypeOnly)) {
+      if (values.type !== type) delete visible[name];
+    }
+    if (values.type === "file") delete visible.readOnly;
+  }
+  if (slug === "slider" && values.range && axis !== "value") delete visible.value;
   if (slug === "button" && !primary) {
     delete visible.fill;
   }
@@ -135,14 +146,16 @@ export function Preview({ slug, example, project }: { slug: string; example: Exa
     if (location.hash !== "#" + next) history.replaceState(null, "", "#" + next);
   }
   function update(name: string, value: Value) {
-    setValues((old) => ({ ...old, [name]: value }));
+    setValues((old) => sampleValues(slug, old, name, value));
     if (name === "variant" && value !== "primary" && axis === "fill") setAxis(first);
+    if (name === "type" && inputTypeOnly[axis] && value !== inputTypeOnly[axis]) setAxis(first);
+    if (name === "type" && value === "file" && axis === "readOnly") setAxis(first);
     // Reset uncontrolled Radix state without interrupting text input.
     if (typeof fields[name] !== "string") setKey((n) => n + 1);
   }
   function reset() {
     setKey((n) => n + 1);
-    setValues(initialValues(fields));
+    setValues(sampleValues(slug, initialValues(fields)));
     setAxis(first);
     setPack(undefined);
     setTheme(undefined);
@@ -205,7 +218,7 @@ export function Preview({ slug, example, project }: { slug: string; example: Exa
           {comparing ? (
             <div className={cn("grid gap-2 p-3", compact.has(slug) && "grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]")}>
               {choices(fields[axis]).map((value, i) => {
-                const args = { ...values, [axis]: value };
+                const args = sampleValues(slug, values, axis, value);
                 return (
                   <div key={axis + i} className="min-w-0 rounded-xl border">
                     <div className="flex items-center justify-between gap-1 pl-3 pr-1 pt-1 text-xs text-muted-foreground">

@@ -1,9 +1,11 @@
 import { installation, mcp, website } from "./access.ts";
+import { changelog } from "./changelog.ts";
 import { descriptions } from "./descriptions.ts";
 
 export type Prop = { name: string; type: string; required: boolean; initial?: string };
 export type Part = { name: string; props: Prop[] };
-export type Example = { code: string; imports: string; parts: Part[] };
+export type Demo = { id: string; title: string; text: string; code: string };
+export type Example = { code: string; imports: string; parts: Part[]; demos?: Demo[] };
 export type Examples = Record<string, Example>;
 export type Section = { id: string; title: string; text?: string; code?: string; language?: string };
 export type Page = {
@@ -22,7 +24,7 @@ export const components: Page[] = descriptions.map(([slug, title, description]) 
   sections: [],
 }));
 
-export const latest = components.filter(({ slug }) => ["button", "switch", "icon"].includes(slug));
+export const latest = components.filter(({ slug }) => ["button", "switch", "icon", "slider"].includes(slug));
 export const index: Page = {
   slug: "components",
   title: "Компоненты",
@@ -83,7 +85,7 @@ export const guides: Page[] = [
       {
         id: "mesh",
         title: "Пастельный mesh-градиент",
-        text: "В настройках vanilla-pizda открой «Редактор градиента». Перетащи пятно мышью или пальцем. Стрелки сдвигают его на 1%, с Shift — на 10%. Выбери «Фон», чтобы изменить три цвета, угол и положение центра. Изменения попадут в свойство mesh в коде выше. На заливке чёрный текст, поэтому выбирай светлые оттенки. Цвета можно задать и через CSS.",
+        text: "В настройках vanilla-pizda открой «Редактор градиента». Нажми «Случайный градиент» или открой «Подбор палитры», чтобы выбрать опорный цвет, закрепить оттенки и настроить схему. Перетаскивай пятна или сдвигай их стрелками на 1%, с Shift — на 10%. Во вкладке «Фон» меняй три цвета, угол и положение центра. Настройки попадут в свойство mesh в коде выше. Цвета можно задать и через CSS.",
         language: "css",
         code: `[data-ebobo-palette="vanilla-pizda"] {
   --ebobo-mesh-sky: #c8ecff;
@@ -105,7 +107,7 @@ export const guides: Page[] = [
       {
         id: "buttons",
         title: "Основная кнопка",
-        text: "Вариант primary наследует заливку темы. В vanilla-pizda это mesh-градиент, в остальных темах — сплошной цвет. Мягкая тень в цвет акцента включена во всех темах. Градиент можно включить через buttonGradient в EboboProvider и переопределить через gradient у отдельной кнопки.",
+        text: "Вариант primary наследует заливку темы. В vanilla-pizda это mesh-градиент, в остальных темах — сплошной цвет. Градиент можно включить через buttonGradient в EboboProvider и переопределить через gradient у отдельной кнопки.",
         code: `<EboboProvider theme="blue-pidorok" buttonGradient>
   <Button variant="primary">Сохранить</Button>
   <Button gradient={false}>Продолжить</Button>
@@ -180,6 +182,11 @@ const Favorite = createIcon({
         code: 'import { defaultMesh, meshBounds, type MeshSettings } from "ebobo-ui/tokens";',
         language: "ts",
       },
+      {
+        id: "primary-shadow", title: "Тень основной кнопки",
+        text: "Токен controlShadows.primary по умолчанию использует ту же тень shadow-xs, что и outline. Смещение вниз — 1 px, размытие — 2 px, непрозрачность чёрного — 5%. Цвет заливки на тень не влияет.",
+        code: "box-shadow: var(--ebobo-shadow-primary);", language: "css",
+      },
       { id: "typography", title: "Типографика" },
       { id: "layout", title: "Отступы и радиусы" },
       { id: "sizes", title: "Высоты контролов" },
@@ -210,6 +217,7 @@ const Favorite = createIcon({
     ],
   },
   mcp,
+  changelog,
 ];
 export const sections = [guides[0], index, ...guides.slice(1)];
 export const pages = [...sections, ...components];
@@ -226,6 +234,9 @@ export function pageMarkdown(page: Page, example?: Example) {
     }
   if (example) {
     blocks.push("## Пример", ["```tsx", example.code, "```"].join("\n"));
+    for (const demo of example.demos ?? []) {
+      blocks.push("## " + demo.title, demo.text, ["```tsx", demo.code, "```"].join("\n"));
+    }
     for (const part of example.parts) {
       blocks.push(
         "## " + part.name,

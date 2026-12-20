@@ -1,10 +1,13 @@
 import { repo, archive } from "./access";
 import { href } from "./links";
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import { Preview } from "./playground";
+import { Changelog } from "./changelog-page";
 import { ArrowDown, Check, CodeXml } from "@ebobo/ui/icons";
 import {
   Button,
+  CodeBlock,
+  CodeBlockContent,
   type ThemeSettings,
   useIconSettings,
   NativeSelect,
@@ -17,8 +20,8 @@ import {
   TableRow,
 } from "@ebobo/ui";
 import { colors, controlHeights, font, iconPacks, radii, spacing } from "@ebobo/tokens";
-import { components, index, latest, type Page, type Example, type Section, type Part } from "./catalog";
-import { Code, Heading, useCopy } from "./ui";
+import { components, index, latest, type Page, type Demo, type Example, type Section, type Part } from "./catalog";
+import { Code, CopyCode, Heading, useCopy } from "./ui";
 import { Sandbox, type Appearance } from "./appearance";
 
 function CatalogGrid({ items }: { items: Page[] }) {
@@ -138,6 +141,7 @@ function TokenSamples({ id }: { id: string }) {
 }
 
 export function Guide({ page, appearance }: { page: Page; appearance: Appearance }) {
+  if (page.slug === "changelog") return <Changelog />;
   return page.sections.map((section) => (
     <section key={section.id}>
       <Heading id={section.id}>{section.title}</Heading>
@@ -159,6 +163,11 @@ export function Guide({ page, appearance }: { page: Page; appearance: Appearance
       )}
       {section.code && <Code language={section.language}>{section.code}</Code>}
       {page.slug === "theming" && section.id === "settings" && <Sandbox appearance={appearance} />}
+      {page.slug === "theming" && section.id === "mesh" && (
+        <Button asChild variant="outline" className="mb-4">
+          <a href={href("/gradient/")}>Открыть генератор градиентов</a>
+        </Button>
+      )}
       {page.slug === "tokens" && <TokenSamples id={section.id} />}
     </section>
   ));
@@ -218,9 +227,45 @@ function Props({ parts }: { parts: Part[] }) {
   );
 }
 
+// Render the live examples in the first layout so deep links land on the requested heading.
+const samples = import.meta.glob<ComponentType>("./examples/*/*.tsx", { eager: true, import: "default" });
+
+function AdditionalExample({ slug, demo }: { slug: string; demo: Demo }) {
+  const [expanded, setExpanded] = useState(false);
+  const Sample = samples["./examples/" + slug + "/" + demo.id + ".tsx"];
+  return (
+    <section aria-labelledby={demo.id}>
+      <Heading id={demo.id}>{demo.title}</Heading>
+      <p className="mb-4 text-sm leading-6 text-muted-foreground">{demo.text}</p>
+      <div className="min-w-0 overflow-hidden rounded-2xl border">
+        <div className="flex items-center justify-center px-6 py-9 sm:px-10">
+          <Sample />
+        </div>
+        <div className="flex items-center justify-between border-t bg-muted/40 p-1.5">
+          <Button size="sm" variant="ghost" aria-expanded={expanded}
+            aria-controls={demo.id + "-code"} onClick={() => setExpanded(!expanded)}>
+            <CodeXml /> {expanded ? "Скрыть код" : "Показать код"}
+          </Button>
+          <CopyCode value={demo.code} />
+        </div>
+        <div id={demo.id + "-code"} hidden={!expanded}>
+          {expanded && (
+            <CodeBlock className="max-h-96 overflow-auto rounded-none border-x-0 border-b-0">
+              <CodeBlockContent language="tsx" className="text-[13px] leading-6" lineNumbers>
+                {demo.code}
+              </CodeBlockContent>
+            </CodeBlock>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function componentSections(page: Page, example: Example): Section[] {
   return [
     { id: "example", title: "Пример" },
+    ...(example.demos ?? []),
     { id: "usage", title: "Использование" },
     ...(example.parts.length ? [{ id: "props", title: "Свойства" }] : []),
   ];
@@ -230,6 +275,7 @@ export function ComponentPage({ page, example, project }: { page: Page; example:
   return (
     <>
       <Preview slug={page.slug} example={example} project={project} />
+      {example.demos?.map(demo => <AdditionalExample key={demo.id} slug={page.slug} demo={demo} />)}
       <Heading id="usage">Использование</Heading>
       <p className="mb-4 leading-7">
         {page.slug === "typography"
@@ -242,6 +288,14 @@ export function ComponentPage({ page, example, project }: { page: Page; example:
         </a>
       </p>
       {example.imports && <Code>{example.imports}</Code>}
+      {page.slug === "slider" && (
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6">
+          <li><code>marks</code> задаёт значения и подписи. Для отдельной подписи можно передать <code>{"{ label, style, className }"}</code>. Значение <code>null</code> оставит риску без текста.</li>
+          <li><code>dots</code> добавляет промежуточные точки с шагом <code>step</code>. При <code>step={"{null}"}</code> и заданных отметках доступны только они, <code>min</code> и <code>max</code>.</li>
+          <li><code>showLabels={"{false}"}</code> скрывает подписи. <code>included={"{false}"}</code> убирает заливку интервала и выделяет только выбранные значения.</li>
+          <li>Передай два числа для выбора диапазона. Нажми на подпись, чтобы переместить ближайший бегунок, или используй стрелки после перехода к бегунку клавишей Tab.</li>
+        </ul>
+      )}
       {example.parts.length > 0 && <Props parts={example.parts} />}
     </>
   );

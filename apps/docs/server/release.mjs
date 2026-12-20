@@ -53,7 +53,7 @@ await emit("packages/ui/dist/styles.css", "dist/styles.css");
 await emit("packages/ui/src/tailwind.css", "src/tailwind.css");
 for (const name of ["index.js", "index.d.ts", "tokens.css", "tokens.json"])
   await emit("packages/tokens/dist/" + name, "tokens/" + name);
-for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.txt", "README.md"])
+for (const file of ["LICENSE", "THIRD_PARTY_NOTICES.txt", "README.md", "CHANGELOG.md"])
   await copyFile(resolve(root, file), resolve(out, file));
 
 const { react, "react-dom": reactDom } = ui.peerDependencies;
@@ -65,7 +65,7 @@ const manifest = {
   bugs: { url: "https://github.com/wowpushkar/ebobo-ui/issues" },
   keywords: ["react", "components", "design-system", "typescript", "mcp", "ebobo-ui"],
   publishConfig: { access: "public", registry: "https://registry.npmjs.org/" },
-  files: ["dist", "tokens", "src/tailwind.css", "cli.mjs", "THIRD_PARTY_NOTICES.txt"],
+  files: ["dist", "tokens", "src/tailwind.css", "cli.mjs", "THIRD_PARTY_NOTICES.txt", "CHANGELOG.md"],
   bin: { "ebobo-ui": "cli.mjs" },
   types: "./dist/index.d.ts", main: "./dist/index.js",
   exports: {

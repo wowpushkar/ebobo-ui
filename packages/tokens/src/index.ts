@@ -128,7 +128,7 @@ export const colors = {
     "destructive": "oklch(0.577 0.245 27.325)",
     "border": "oklch(0.922 0 0)",
     "input": "oklch(0.922 0 0)",
-    "ring": "oklch(0.708 0 0)",
+    "ring": "var(--primary)",
     "chart-1": "oklch(0.87 0 0)",
     "chart-2": "oklch(0.556 0 0)",
     "chart-3": "oklch(0.439 0 0)",
@@ -141,7 +141,7 @@ export const colors = {
     "sidebar-accent": "oklch(0.97 0 0)",
     "sidebar-accent-foreground": "oklch(0.205 0 0)",
     "sidebar-border": "oklch(0.922 0 0)",
-    "sidebar-ring": "oklch(0.708 0 0)"
+    "sidebar-ring": "var(--primary)"
   },
   "dark": {
     "background": "oklch(0.145 0 0)",
@@ -161,7 +161,7 @@ export const colors = {
     "destructive": "oklch(0.704 0.191 22.216)",
     "border": "oklch(1 0 0 / 10%)",
     "input": "oklch(1 0 0 / 15%)",
-    "ring": "oklch(0.556 0 0)",
+    "ring": "var(--primary)",
     "chart-1": "oklch(0.87 0 0)",
     "chart-2": "oklch(0.556 0 0)",
     "chart-3": "oklch(0.439 0 0)",
@@ -174,7 +174,7 @@ export const colors = {
     "sidebar-accent": "oklch(0.269 0 0)",
     "sidebar-accent-foreground": "oklch(0.985 0 0)",
     "sidebar-border": "oklch(1 0 0 / 10%)",
-    "sidebar-ring": "oklch(0.556 0 0)"
+    "sidebar-ring": "var(--primary)"
   }
 } as const;
 
@@ -208,7 +208,8 @@ function shadow(color: string, contact: number, ambient: number, spread = "0 3px
 }
 
 export const controlShadows = {
-  primary: shadow("var(--primary)", 10, 14, "0 2px 4px -2px"),
+  // Match Outline's shadow-xs and retain a fallback for standalone token consumers.
+  primary: "var(--shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 5%))",
   destructive: shadow("var(--destructive)", 13, 18),
   secondary: shadow("color-mix(in oklab, var(--secondary) 30%, var(--muted-foreground))", 24, 21),
   control: shadow("color-mix(in oklab, var(--background) 20%, var(--muted-foreground))", 21, 18, "0 2px 4px -2px"),

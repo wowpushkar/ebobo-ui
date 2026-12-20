@@ -14,7 +14,7 @@ test("primary is implicit and default still resolves to the same styles", () => 
   }
 });
 
-test("only primary has the tinted shadow, including asChild", () => {
+test("the primary shadow token remains independently overridable, including asChild", () => {
   for (const variant of ["outline", "secondary", "ghost", "destructive", "link"]) {
     assert.doesNotMatch(buttonVariants({ variant }), /--ebobo-shadow-primary/);
   }
@@ -22,4 +22,16 @@ test("only primary has the tinted shadow, including asChild", () => {
   const link = render(h(Button, { asChild: true }, h("a", { href: "/" }, "Открыть")));
   assert.match(link, /--ebobo-shadow-primary/);
   assert.doesNotMatch(link, /\sshadow=/);
+});
+
+test("primary paints to the outer edge without repeating the gradient or losing the focus border", () => {
+  for (const variant of ["primary", "default"]) {
+    for (const gradient of [undefined, true, false]) {
+      const html = render(h(Button, { variant, gradient }));
+      assert.match(html, /bg-clip-border bg-origin-border bg-no-repeat/);
+      assert.doesNotMatch(html, /bg-clip-padding/);
+      assert.match(html, /focus-visible:border-ring/);
+    }
+  }
+  assert.match(render(h(Button, { variant: "outline" })), /bg-clip-padding/);
 });

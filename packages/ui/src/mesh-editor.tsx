@@ -5,14 +5,15 @@ import {
   defaultMesh, meshBounds, meshImage, meshSpots, normalizeMesh,
   type MeshSettings, type MeshSpot,
 } from "@ebobo/tokens";
-import { ChevronDown, RotateCcw } from "./icons.js";
+import { ArrowUpRight, ChevronDown, RotateCcw, Shuffle, Undo } from "./icons.js";
+import { initial, paint, randomize } from "./lib/mesh-palette.js";
 import { Button } from "./components/button.js";
 import { Badge } from "./components/badge.js";
 import { Slider } from "./components/slider.js";
 import { Switch } from "./components/switch.js";
 import { cn } from "./lib/utils.js";
 
-type EditorProps = { value?: MeshSettings; onChange: (mesh?: MeshSettings) => void };
+type EditorProps = { value?: MeshSettings; onChange: (mesh?: MeshSettings) => void; paletteHref?: string };
 
 function ColorField({ label, color, change, compact = false }: {
   compact?: boolean; label: string; color: string; change: (hex: string) => void;
@@ -89,10 +90,11 @@ function Range({ name, label, value, change }: {
 
 const baseColors = { start: "Начало", pink: "Центр", end: "Конец" } as const;
 
-export function MeshEditor({ value, onChange }: EditorProps) {
+export function MeshEditor({ value, onChange, paletteHref }: EditorProps) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [selected, select] = useState<MeshSpot | "base">("sky");
+  const [history, setHistory] = useState<(MeshSettings | undefined)[]>([]);
   const image = meshImage(value);
   const base = { ...defaultMesh.base, ...value?.base };
   const spot = selected === "base" ? null : { ...defaultMesh[selected], ...value?.[selected] };
@@ -119,7 +121,7 @@ export function MeshEditor({ value, onChange }: EditorProps) {
           <ChevronDown size={14} className={cn("text-muted-foreground", open && "rotate-180")} />
         </button>
         <Button type="button" variant="ghost" size="icon-xs" disabled={!value} title="Сбросить градиент"
-          aria-label="Сбросить градиент" onClick={() => { onChange(undefined); select("sky"); }}>
+          aria-label="Сбросить градиент" onClick={() => { onChange(undefined); select("sky"); setHistory([]); }}>
           <RotateCcw />
         </Button>
       </div>
@@ -164,6 +166,20 @@ export function MeshEditor({ value, onChange }: EditorProps) {
             })}
           </div>
           <span className="sr-only" id={id + "-hint"}>Перетащи пятно или передвигай стрелками. Удерживай Shift для шага в 10%.</span>
+          <div className="flex items-center gap-1.5">
+            <Button type="button" className="flex-1 text-xs" variant="outline" size="sm"
+              onClick={() => {
+                setHistory(previous => [...previous.slice(-19), value]);
+                onChange(paint(value, randomize({ ...initial, anchor: value?.sky?.color ?? initial.anchor })));
+              }}>
+              <Shuffle /> Случайный градиент
+            </Button>
+            <Button type="button" variant="outline" size="icon-sm" title="Отменить генерацию"
+              aria-label="Отменить генерацию" disabled={!history.length} onClick={() => {
+                onChange(history.at(-1));
+                setHistory(history.slice(0, -1));
+              }}><Undo /></Button>
+          </div>
           <div role="group" aria-label="Слои градиента" className="flex items-center justify-between gap-1">
             {meshSpots.map((key, i) => (
               <button type="button" key={key} aria-label={"Выбрать пятно " + (i + 1)} aria-pressed={selected === key}
@@ -195,6 +211,11 @@ export function MeshEditor({ value, onChange }: EditorProps) {
               </div>
               <Range name="size" label="Размер" value={spot.size} change={(size) => update(selected, { size })} />
             </>
+          )}
+          {paletteHref && (
+            <Button asChild size="sm" variant="secondary" className="text-xs">
+              <a href={paletteHref}>Подбор палитры <ArrowUpRight /></a>
+            </Button>
           )}
           <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
             Ховер

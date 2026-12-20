@@ -4,7 +4,41 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 import ts from "typescript";
 import { playground } from "../server/playgrounds.ts";
-import { choices, exampleCode, initialValues } from "../src/controls.ts";
+import { choices, exampleCode, initialValues, inputTypeOnly, sampleValues } from "../src/controls.ts";
+
+test("Input variants use matching labels, placeholders and autocomplete in the preview and copied TSX", () => {
+  const source = readFileSync(new URL("../src/examples/input.tsx", import.meta.url), "utf8");
+  const { fields, template } = playground("input", source);
+  const initial = sampleValues("input", initialValues(fields));
+  const labels = new Set();
+  for (const type of choices(fields.type)) {
+    const args = sampleValues("input", initial, "type", type);
+    const code = exampleCode(template, args);
+    assert.ok(code.includes(`<Label htmlFor="example-${type}">${args.inputLabel}</Label>`));
+    assert.ok(code.includes(`id="example-${type}"`));
+    assert.ok(code.includes(`type="${type}"`));
+    assert.ok(code.includes(`name="${args.inputName}"`));
+    assert.match(code, /<form .*autoComplete="on"/);
+    assert.match(code, /type="submit"/);
+    assert.match(code, /event.preventDefault\(\)/);
+    assert.equal(code.includes('mask="phone-ru"'), type === "tel");
+    assert.equal(code.includes("min={1}"), type === "number");
+    assert.ok(args.inputLabel && !labels.has(args.inputLabel));
+    labels.add(args.inputLabel);
+    if (type !== "email") assert.doesNotMatch(code, /Рабочая почта|name@example.org|autoComplete="email"/);
+    if (type === "date" || type === "file") assert.doesNotMatch(code.split("<Input")[1], /placeholder=|autoComplete=/);
+    else assert.ok(code.includes(`placeholder="${args.placeholder}"`));
+    if (type === "password") {
+      assert.match(code, /autoComplete="current-password"/);
+      assert.match(code, /passwordToggle=\{true\}/);
+      const hidden = sampleValues("input", args, "passwordToggle", false);
+      assert.match(exampleCode(template, hidden), /passwordToggle=\{false\}/);
+    } else assert.doesNotMatch(code, /passwordToggle/);
+  }
+  const edited = sampleValues("input", initial, "placeholder", "Ваша почта");
+  assert.equal(sampleValues("input", edited, "disabled", true).placeholder, "Ваша почта");
+  assert.equal(sampleValues("input", edited, "type", "password").placeholder, "Введите пароль");
+});
 
 test("the public TSX of each control choice typechecks against the UI package", () => {
   const dir = resolve(import.meta.dirname, "../src/examples");
@@ -12,12 +46,13 @@ test("the public TSX of each control choice typechecks against the UI package", 
   for (const file of readdirSync(dir).filter((f) => f.endsWith(".tsx"))) {
     const slug = file.slice(0, -4);
     const { template, fields } = playground(slug, readFileSync(resolve(dir, file), "utf8").replaceAll('import.meta.env.BASE_URL + "meridian.html', '"https://denpushkar.ru/ebobo-ui/meridian.html'));
-    const initial = initialValues(fields);
+    const initial = sampleValues(slug, initialValues(fields));
     const samples = [initial];
     for (const [name, field] of Object.entries(fields)) {
       const options = typeof field === "string" ? ['"<Button /> & {args.variant}'] : choices(field);
       for (const value of options) {
-        if (value !== initial[name]) samples.push({ ...initial, [name]: value });
+        const base = inputTypeOnly[name] ? sampleValues(slug, initial, "type", inputTypeOnly[name]) : initial;
+        if (value !== initial[name]) samples.push(sampleValues(slug, base, name, value));
       }
     }
     assert.ok(samples.length > 1, slug);

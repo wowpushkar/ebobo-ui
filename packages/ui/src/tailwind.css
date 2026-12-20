@@ -177,6 +177,10 @@
       transition: opacity 280ms ease-out;
       animation: ebobo-mesh-flow calc(4.8s / var(--ebobo-mesh-speed, 1)) ease-in-out infinite paused;
     }
+    /* Match the primary fill under the transparent border, keeping visible borders clear. */
+    .ebobo-primary:not(:focus-visible, [aria-invalid="true"])::before {
+      inset: -1px;
+    }
     .ebobo-primary:not(:disabled, [aria-disabled="true"]):hover::before,
     [data-slot="mesh-motion"]:is(:hover, :has(:focus-visible)) + [data-slot="mesh-samples"] .ebobo-primary::before {
       animation-play-state: running;

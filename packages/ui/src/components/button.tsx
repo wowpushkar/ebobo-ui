@@ -6,7 +6,7 @@ import { Slot } from "radix-ui"
 
 // An inset tint remains visible over opaque gradients and leaves content and elevation intact.
 const primary =
-  "ebobo-primary bg-primary shadow-(--ebobo-shadow-primary) hover:inset-shadow-[var(--ebobo-button-overlay,0_0_#0000)] bg-[image:var(--ebobo-button-fill,none)] text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary),var(--ebobo-button-hover-ink,var(--background))_7%)]"
+  "ebobo-primary bg-primary bg-clip-border bg-origin-border bg-no-repeat shadow-(--ebobo-shadow-primary) hover:inset-shadow-[var(--ebobo-button-overlay,0_0_#0000)] bg-[image:var(--ebobo-button-fill,none)] text-primary-foreground hover:bg-[color-mix(in_srgb,var(--primary),var(--ebobo-button-hover-ink,var(--background))_7%)]"
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

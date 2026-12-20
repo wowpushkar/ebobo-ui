@@ -1,5 +1,5 @@
 import ts from "typescript";
-import type { Fields, Playground } from "../src/controls.ts";
+import { inputExamples, type Fields, type Playground } from "../src/controls.ts";
 
 const normal = ["default", "sm"];
 const sizes = [...normal, "xs", "lg"];
@@ -33,7 +33,7 @@ const bindings: Record<string, Record<string, Fields>> = {
   "code-block": { CodeBlock: { variant: severity, size: normal }, CodeBlockContent: { lineNumbers: true, wrap: false } },
   collapsible: { Collapsible: { defaultOpen: false, disabled: false } },
   combobox: { Combobox: { disabled: false, autoHighlight: false }, ComboboxInput: { placeholder: "Выбери канал", showClear: true } },
-  command: { Command: { loop: false }, CommandInput: { placeholder: "Найди действие", disabled: false } },
+  command: { Command: { loop: false }, CommandInput: { placeholder: "Поиск команд и разделов…", disabled: false } },
   "context-menu": { ContextMenuItem: { variant: severity, disabled: false, inset: false } },
   "date-picker": { Button: { variant: outline, size: sizes, disabled: false }, PopoverContent: { side } },
   dialog: { DialogContent: { showCloseButton: true }, Dialog: { modal: true } },
@@ -44,7 +44,7 @@ const bindings: Record<string, Record<string, Fields>> = {
   field: { Field: { orientation: ["vertical", "horizontal", "responsive"] }, Input: { disabled: false, readOnly: false } },
   "hover-card": { HoverCardContent: placement, HoverCard: { openDelay: [700, 0, 300, 1000] } },
   icon: { Icon: { name: ["CalendarDays", "Search", "Bell", "ShoppingBag", "CreditCard", "Copy", "Download"], size: [32, 12, 16, 20, 24, 48, 64], strokeWidth: [2, 1, 1.5, 2.5, 3] } },
-  input: { Input: { type: ["email", "text", "password", "search", "number", "date", "file", "tel", "url"], placeholder: "name@example.org", ...state } },
+  input: { Input: { type: Object.keys(inputExamples), placeholder: inputExamples.email.placeholder!, ...state } },
   "input-group": { InputGroupAddon: { align: ["inline-end", "inline-start", "block-start", "block-end"] }, InputGroupInput: { placeholder: "0", ...state } },
   "input-otp": { InputOTP: { disabled: false, inputMode: ["numeric", "text"] }, InputOTPSlot: { "aria-invalid": false } },
   item: { Item: { variant: ["outline", "default", "muted"], size: [...normal, "xs"] } },
@@ -66,7 +66,7 @@ const bindings: Record<string, Record<string, Fields>> = {
   separator: { Separator: { orientation: ["vertical", "horizontal"], decorative: true } },
   sheet: { SheetContent: { side: ["right", "left", "top", "bottom"], showCloseButton: true } },
   sidebar: { Sidebar: { variant: ["sidebar", "floating", "inset"], side: ["left", "right"], collapsible: ["offcanvas", "icon", "none"] } },
-  slider: { Slider: { orientation, step: [2, 1, 4, 6], disabled: false, inverted: false } },
+  slider: { Slider: { orientation, step: [2, 1, 4, 6, null], dots: true, showLabels: true, included: true, disabled: false, inverted: false } },
   spinner: { Button: { variant: variants, size: sizes } },
   switch: { Switch: { variant: ["default", "ios"], size: normal, defaultChecked: true, disabled: false, "aria-invalid": false } },
   tabs: { TabsList: { variant: ["default", "line"] }, Tabs: { orientation, defaultValue: ["orders", "channels"] } },
@@ -100,6 +100,15 @@ const specimens: Record<string, string> = {
   calendar: specimen("Calendar", '<Calendar className="rounded-lg border" />'),
   checkbox: specimen("Checkbox, Label", "<Label><Checkbox /> Выполнены</Label>"),
   icon: specimen("Icon", "<Icon />"),
+  slider: specimen("Slider", [
+    "<Slider",
+    '      aria-label="Радиус карточек"',
+    '      className={args.orientation === "vertical" ? "h-52" : "w-full max-w-sm"}',
+    "      max={24}",
+    "      defaultValue={args.range ? [6, 18] : [args.value]}",
+    "      marks={args.marks ? { 0: 0, 6: 6, 12: 12, 18: 18, 24: 24 } : undefined}",
+    "    />",
+  ].join("\n")),
   switch: specimen("Switch", '<Switch aria-label="Уведомления" />'),
 };
 
@@ -118,6 +127,10 @@ const recipes: Record<string, [Fields, ...Substitution[]]> = {
   carousel: [{ loop: false }, ["<Carousel ", "<Carousel opts={{ loop: args.loop }} "], ["<CarouselContent>", '<CarouselContent className={args.orientation === "vertical" ? "h-28" : undefined}>']],
   chart: [{ radius: [4, 0, 8, 16] }, ["[4, 4, 0, 0]", "[args.radius, args.radius, 0, 0]"]],
   "data-table": [{ pageSize: [3, 2, 4, 6], ascending: true }, ["const size = 3;\n", ""], ["function Example() {", "function Example() {\n  const size = args.pageSize;"], ["useState(true)", "useState<boolean>(args.ascending)"]],
+  input: [{ phoneMask: true, passwordToggle: true }, ["Рабочая почта", "{args.inputLabel}"], ['htmlFor="example-email"', 'htmlFor={args.inputId}'],
+    ['id="example-email"', 'id={args.inputId}'], ['name="email"', 'name={args.inputName}'],
+    ['autoComplete="email"', 'autoComplete={args.autoComplete}\n          mask={args.inputMask}\n          min={args.inputMin}\n          passwordToggle={args.inputToggle}'],
+    ['<Button type="submit"', '<Button disabled={args.submitDisabled} type="submit"']],
   kbd: [{ modifier: ["⌘", "Ctrl", "Alt", "Shift"], text: "K" }, ["⌘", "{args.modifier}"], [">K<", ">{args.text}<"]],
   label: [{ text: "Компания" }, ["Компания", "{args.text}"]],
   progress: [{}, ["68%", "{args.value}%"]],
@@ -125,7 +138,7 @@ const recipes: Record<string, [Fields, ...Substitution[]]> = {
   resizable: [{}, ['className="max-w-lg rounded-lg border"', 'className="h-52 max-w-lg rounded-lg border"'], ["Изменить ширину панелей", "Изменить размер панелей"]],
   separator: [{}, ['"flex h-8 items-center gap-3 text-sm"', '{args.orientation === "vertical" ? "flex h-8 items-center gap-3 text-sm" : "grid w-44 gap-3 text-sm"}']],
   skeleton: [{ size: [40, 24, 32, 48, 64], round: true }, ['className="size-10 rounded-full"', 'style={{ width: args.size, height: args.size, borderRadius: args.round ? "50%" : 8 }}']],
-  slider: [{ value: [12, 0, 6, 18, 24] }, ["[12]", "[args.value]"], ['"w-full max-w-xs"', '{args.orientation === "vertical" ? "h-40" : "w-full max-w-xs"}']],
+  slider: [{ marks: true, range: false, value: [12, 0, 6, 18, 24] }],
   spinner: [{ text: "Собираем отчёт" }, ["Собираем отчёт", "{args.text}"]],
   table: [{ selected: false, status: ["В работе", "Выполнен", "Отменён"] }, ["<TableBody>\n          <TableRow>", '<TableBody>\n          <TableRow data-state={args.selected ? "selected" : undefined}>'], ["В работе", "{args.status}"]],
   "toggle-group": [{ type: ["single", "multiple"] }, ['type="single" variant="outline" defaultValue="revenue"', '{...(args.type === "single" ? { type: "single" as const, defaultValue: "revenue" } : { type: "multiple" as const, defaultValue: ["revenue"] })}']],
@@ -186,6 +199,7 @@ export function compilePlayground(slug: string, original: string) {
     .replace("<Toaster ", "<Toaster id={prefix} ")
     .replace(/toast\.success\(([^\n]+)\)(?=\}|;)/, 'toast.success($1, { toasterId: prefix })')
     .replace(/(htmlFor|id)="([^"]+)"/g, '$1={prefix + "$2"}')
+    .replace(/(htmlFor|id)=\{args.inputId\}/g, '$1={prefix + args.inputId}')
     .replace(/aria-describedby=\{([^}]+)\}/g, (_, expr: string) => {
       const value = expr.replace(/"([^"]+)"/g, (raw, list: string) =>
         list.split(" ").every((id) => ids.includes(id))

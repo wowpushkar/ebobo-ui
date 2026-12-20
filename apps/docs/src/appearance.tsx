@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { href } from "./links";
 import { Bell, CalendarDays, Check, Download, RotateCcw, Search } from "@ebobo/ui/icons";
 import { Button, IconPicker, Input, Label, MeshEditor, NativeSelect, NativeSelectOption, Switch, ThemePicker, resolveThemeSettings, useEboboTheme, cn } from "@ebobo/ui";
 import { meshImage, radii, resolveIconSettings, themes, type Density } from "@ebobo/tokens";
@@ -25,8 +26,9 @@ export function useAppearance() {
     setSettings(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
+      return true;
     } catch {
-      /* private browsing */
+      return false;
     }
   };
   return { settings, update };
@@ -87,7 +89,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
         </Button>
       </div>
       <ThemePicker value={s} onChange={update} />
-      {meshActive && <MeshEditor value={s.mesh} onChange={(mesh) => update({ mesh })} />}
+      {meshActive && <MeshEditor paletteHref={href("/gradient/")} value={s.mesh} onChange={(mesh) => update({ mesh })} />}
       {"mesh" in theme && s.accent && (
         <Button size="sm" variant="outline" onClick={() => update({ accent: null })}>Вернуть mesh-градиент</Button>
       )}

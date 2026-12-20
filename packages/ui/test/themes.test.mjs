@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { defaultMesh, meshImage, normalizeMesh, resolveTheme, themes } from "@ebobo/tokens";
+import { controlShadows, defaultMesh, meshImage, normalizeMesh, resolveTheme, themes } from "@ebobo/tokens";
 import { createElement as h } from "react";
 import { renderToStaticMarkup as render } from "react-dom/server";
-import { Button, EboboProvider, resolveThemeSettings } from "@ebobo/ui";
+import { Badge, Bubble, BubbleContent, Button, Calendar, EboboProvider, Input, InputGroup, InputGroupInput, Switch, resolveThemeSettings } from "@ebobo/ui";
 
 test("each named theme has a default mode and can override it locally", () => {
   assert.deepEqual(resolveTheme(), { name: "monochrome", mode: "system" });
@@ -42,6 +42,46 @@ test("scoped themes render their own palette, ink and primary shadow without cha
   assert.doesNotMatch(inherited, /data-ebobo-palette|--primary:/);
 });
 
+test("focus uses an accent border and a translucent ring in either mode", () => {
+  for (const mode of ["light", "dark"]) {
+    for (const [name, palette] of Object.entries(themes)) {
+      for (const accent of [undefined, "#2572eb"]) {
+        const html = render(h(EboboProvider, { scoped: true, theme: { name, mode }, accent }, h(Input)));
+        for (const property of ["--ring", "--sidebar-ring"]) {
+          assert.ok(html.includes(property + ":" + (accent ?? palette[mode]) + ";"));
+        }
+        assert.match(html, /focus-visible:border-ring\s/);
+        assert.match(html, /focus-visible:ring-ring\/50\s/);
+        assert.match(html, /aria-invalid:ring-destructive/);
+      }
+    }
+  }
+});
+
+test("numeric input groups put the translucent focus ring on the wrapper", () => {
+  const html = render(h(InputGroup, null, h(InputGroupInput, { type: "number" })));
+  const wrapper = html.split(">")[0];
+  assert.match(wrapper, /:focus-visible[^"]*:border-ring\s/);
+  assert.match(wrapper, /:ring-ring\/50\s/);
+});
+
+test("calendar focus raises the day cell above adjacent range buttons", () => {
+  const from = new Date(2026, 11, 7);
+  const to = new Date(2026, 11, 24);
+  const html = render(h(Calendar, { mode: "range", defaultMonth: from, selected: { from, to } }));
+  assert.ok(html.includes("group-data-[focused=true]/day:ring-ring/50"));
+  const cells = [...html.matchAll(/<td [^>]+data-day="2026-12-(07|16|24)"[^>]*>/g)];
+  assert.equal(cells.length, 3);
+  for (const [cell] of cells) {
+    assert.ok(cell.includes("focus-within:z-20") && cell.includes("data-[focused=true]:z-20"));
+  }
+});
+
+test("primary uses the same shadow-xs as outline regardless of its fill", () => {
+  assert.match(render(h(Button, { variant: "outline" })), /\bshadow-xs\b/);
+  assert.equal(controlShadows.primary, "var(--shadow-xs, 0 1px 2px 0 rgb(0 0 0 / 5%))");
+});
+
 test("pastel mesh stops, fallback and link ink have readable contrast", () => {
   const { mesh, foreground, ink, light } = themes["vanilla-pizda"];
   const luminance = (hex) => {
@@ -55,6 +95,19 @@ test("pastel mesh stops, fallback and link ink have readable contrast", () => {
   }
   assert.ok(contrast("#ffffff", ink.light) >= 4.5);
   assert.ok(contrast(ink.dark, "#171717") >= 4.5);
+});
+
+test("mesh fills cover transparent borders without tiling the opposite edge", () => {
+  for (const [component, prefix] of [
+    [h(Badge, null, "В работе"), ""],
+    [h(Bubble, null, h(BubbleContent, null, "Сообщение")), "*:data-[slot=bubble-content]:"],
+    [h(Switch, { checked: true }), "data-checked:"],
+  ]) {
+    const classes = render(component).match(/class="([^"]+)"/)[1].split(" ");
+    for (const rule of ["bg-[image:var(--ebobo-primary-image)]", "bg-origin-border", "bg-no-repeat"]) {
+      assert.ok(classes.includes(prefix + rule), prefix + rule);
+    }
+  }
 });
 
 test("mesh edits change radial geometry and base colors, and defaults restore the original CSS", () => {
@@ -115,4 +168,37 @@ test("flow speed and intensity are bounded, independent and retained under shade
   assert.match(html, /--ebobo-mesh-intensity:0.5;/);
   assert.match(html, /--ebobo-mesh-flow:&quot;&quot;/);
   assert.match(renderFlow({ intensity: 0 }), /--ebobo-mesh-flow:none/);
+});
+
+test("both switch variants share the unchecked track color in light and dark modes", () => {
+  for (const variant of ["default", "ios"]) {
+    for (const size of ["sm", "default"]) {
+      const classes = render(h(Switch, { size, variant, checked: false })).match(/class="([^"]+)"/)[1].split(" ");
+      assert.deepEqual(classes.filter(c => c.startsWith("dark:data-unchecked:bg-")), ["dark:data-unchecked:bg-muted-foreground/40"]);
+      assert.deepEqual(classes.filter(c => c.startsWith("data-unchecked:bg-")), ["data-unchecked:bg-muted-foreground/30"]);
+    }
+  }
+});
+
+test("Vanilla adds a light shadow only to the white switch thumb and keeps the track flat", () => {
+  for (const name of Object.keys(themes)) {
+    for (const variant of ["default", "ios"]) {
+      for (const size of ["sm", "default"]) {
+        const html = render(h(EboboProvider, { scoped: true, theme: name }, h(Switch, { size, variant, checked: true })));
+        const vanilla = name === "vanilla-pizda";
+        assert.ok(html.includes("--ebobo-switch-thumb:" + (vanilla ? "#ffffff" : "initial")));
+        assert.ok(html.includes("data-checked:bg-[var(--ebobo-switch-thumb,var(--primary-foreground))]"));
+        assert.ok(html.includes("--ebobo-switch-shadow:" + (vanilla ? "0 0 #0000" : "initial")));
+        assert.ok(html.includes("--ebobo-switch-ring:" + (vanilla ? "0px" : "initial")));
+        assert.ok(html.includes("--ebobo-switch-thumb-shadow:" + (vanilla ? "0 1px 2px rgb(0 0 0 / 12%)" : "initial")));
+        const track = html.match(/<button[^>]+data-slot="switch"[^>]*>/)[0];
+        const thumb = html.match(/<span[^>]+data-slot="switch-thumb"[^>]*>/)[0];
+        assert.ok(track.includes("shadow-[var(--ebobo-switch-shadow,var(--shadow-xs))]"));
+        assert.doesNotMatch(track, /--ebobo-switch-thumb-shadow/);
+        const fallback = variant === "ios" ? "var(--shadow-xs)" : "0_0_#0000";
+        assert.ok(thumb.includes("shadow-[var(--ebobo-switch-thumb-shadow," + fallback + ")]"));
+        assert.match(html, /focus-visible:ring-ring\/50/);
+      }
+    }
+  }
 });

@@ -1,5 +1,33 @@
 # История изменений
 
+## Ebobo UI 0.5.0 · 20 декабря 2026 г.
+
+### Новые возможности
+
+- [Генератор градиентов](https://denpushkar.ru/ebobo-ui/gradient/) Выбери опорный цвет и одну из четырёх схем. Настрой разброс оттенков, светлоту и насыщенность. Замки сохраняют выбранные цвета, а фон можно подбирать автоматически.
+- [Случайный градиент](https://denpushkar.ru/ebobo-ui/docs/theming/#mesh) В генераторе и редакторе темы можно менять палитру одним нажатием и отменять изменения. Положение и размер пятен сохраняются. Результат можно применить к теме, скачать или скопировать в CSS и `EboboProvider`.
+- [Slider](https://denpushkar.ru/ebobo-ui/docs/components/slider/) Добавили риски и подписи. `marks` задаёт значения, `dots` показывает шаги, `included` выделяет диапазон, `showLabels` управляет подписями. При `step={null}` бегунок останавливается только на отметках и границах шкалы. Нажатие на подпись перемещает ближайший бегунок.
+- [Input · Пароль](https://denpushkar.ru/ebobo-ui/docs/components/input/#password) Кнопка с глазом показывает и скрывает пароль, сохраняя курсор и выделение. Чтобы убрать кнопку, передай `passwordToggle={false}`.
+- [Input · Телефон](https://denpushkar.ru/ebobo-ui/docs/components/input/#autofill) Для `type="tel"` появилась маска `mask="phone-ru"`. Она форматирует номера при вводе и вставке. Можно начать с +7, с 8 или ввести десять цифр.
+
+### Внешний вид и исправления
+
+- [Button](https://denpushkar.ru/ebobo-ui/docs/components/button/) Убрали белый контур у основной кнопки. Теперь у `primary` и `outline` одинаковая лёгкая тень `shadow-xs`, в том числе при градиентной заливке.
+- [Switch](https://denpushkar.ru/ebobo-ui/docs/components/switch/) В Vanilla у белого бегунка появилась лёгкая тень, а у дорожки её больше нет. В светлом и тёмном режимах фон выключенного переключателя совпадает с вариантом iOS 26.
+- [Фокус](https://denpushkar.ru/ebobo-ui/docs/tokens/#colors) Рамка фокуса использует акцентный цвет без дополнительного затемнения. Внешнее кольцо снова полупрозрачное.
+- [Calendar](https://denpushkar.ru/ebobo-ui/docs/components/calendar/) Заливка диапазона больше не перекрывает рамку выбранного дня в фокусе.
+- [Badge](https://denpushkar.ru/ebobo-ui/docs/components/badge/) Убрали тонкие полосы по краям градиентных меток.
+- [Bubble](https://denpushkar.ru/ebobo-ui/docs/components/bubble/) У сообщений с градиентом заливка доходит до края без повторяющихся полос.
+- [Tooltip](https://denpushkar.ru/ebobo-ui/docs/components/tooltip/#playground) Стрелка стала вытянутым треугольником. При большом радиусе и выравнивании по краю у неё не выступают углы.
+
+### Примеры и документация
+
+- [Шесть примеров Slider](https://denpushkar.ru/ebobo-ui/docs/components/slider/#zoom) Добавили масштаб с полем ввода, диапазон цен с гистограммой, выбор качества видео, межбуквенный интервал, эквалайзер и время напоминания. У каждого примера есть код.
+- [Девять типов Input](https://denpushkar.ru/ebobo-ui/docs/components/input/#variants) У каждого типа свои подписи, подсказки и атрибуты. Добавили форму для проверки автозаполнения с нативными типами полей, `name` и `autoComplete`. В конструкторе можно отключить маску и кнопку показа пароля.
+- [Command](https://denpushkar.ru/ebobo-ui/docs/components/command/) Семь команд разделены на две группы. Добавили иконки, разделитель, поиск по ключевым словам и сочетания клавиш для быстрых действий.
+- [Иконки](https://denpushkar.ru/ebobo-ui/docs/icons/) Для Lucide, Tabler и Hugeicons добавили `Eye`, `EyeOff`, `Shuffle` и `Undo`.
+- [Каталог и MCP](https://denpushkar.ru/ebobo-ui/docs/mcp/) Новые примеры попадают в Markdown страницы и ответы MCP. Историю изменений можно получить через `docs-show` с идентификатором `changelog`.
+
 ## Ebobo UI 0.4.0
 
 - Три темы с независимыми режимами освещения. Для отдельной части интерфейса и её меню можно задать тему через `<EboboProvider scoped>`.

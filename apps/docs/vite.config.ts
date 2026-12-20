@@ -98,5 +98,13 @@ export default defineConfig(({ command }) => ({
   base: command === "build" ? "/ebobo-ui/" : "/",
   plugins: [tailwindcss(), catalog(), iconCatalog()],
   server: { host: "127.0.0.1", port: 6006, strictPort: true },
-  build: { license: { fileName: "licenses.md" } },
+  build: {
+    license: { fileName: "licenses.md" },
+    rolldownOptions: {
+      input: {
+        index: resolve(import.meta.dirname, "index.html"),
+        gradient: resolve(import.meta.dirname, "gradient/index.html"),
+      },
+    },
+  },
 }));

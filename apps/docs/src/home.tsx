@@ -12,7 +12,7 @@ import "./home.css";
 const paints = [
   ["Лайм", "#c4fc55"], ["Лаванда", "#b8a4ff"], ["Мандарин", "#ff864d"], ["Небо", "#77ceff"],
 ];
-const face = mark.slice(mark.indexOf("<path"), mark.lastIndexOf("</svg>"));
+const face = mark.replace("<svg", '<svg x="-64" y="-64" width="128" height="128"');
 
 function poster(color: string, count: number) {
   const offset = (count - 1) * 13;
@@ -39,7 +39,7 @@ function poster(color: string, count: number) {
       ${Array.from({ length: count }, (_, n) =>
         `<use href="#tile" y="${(count - 1 - n) * 13}" fill="${n === count - 1 ? '#fff' : n % 2 ? color : '#fff'}" stroke="#101010" stroke-width="4"/>`
       ).join("")}
-      <g transform="scale(.322) translate(-766 -520)">${face}</g>
+      ${face}
     </g>
   </svg>`;
 }
@@ -124,7 +124,11 @@ export function Home({ appearance }: { appearance: Appearance }) {
     <main id="main" className="landing">
       <section className="intro">
         <div>
-          <div className="release-line"><i /> React 19 <span>/</span> v{version} <span>/</span> <a href={href("/LICENSE.txt")}>MIT</a></div>
+          <div className="release-line">
+            <i /> React 19 <span>/</span>
+            <a href={href("/docs/changelog")} title="История изменений">v{version}</a>
+            <span>/</span> <a href={href("/LICENSE.txt")}>MIT</a>
+          </div>
           <h1>Ebobo UI</h1>
           <p>Открытая дизайн-система для React. <br />{components.length} интерактивных примеров, три темы с&nbsp;редактором градиента, три набора иконок и&nbsp;MCP для&nbsp;Codex.</p>
           <div className="intro-actions">
