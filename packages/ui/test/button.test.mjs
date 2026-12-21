@@ -35,3 +35,15 @@ test("primary paints to the outer edge without repeating the gradient or losing 
   }
   assert.match(render(h(Button, { variant: "outline" })), /bg-clip-padding/);
 });
+
+test("hover overrides the theme locally on primary buttons and slotted links", () => {
+  for (const hover of ["lighten", "darken"]) {
+    for (const gradient of [undefined, true, false]) {
+      const html = render(h(Button, { hover, gradient, asChild: true }, h("a", { href: "/" }, "Далее")));
+      assert.ok(html.includes("--ebobo-button-" + hover));
+      assert.match(html, /--ebobo-local-flow:none/);
+      assert.doesNotMatch(html, / hover=/);
+    }
+  }
+  assert.doesNotMatch(render(h(Button)), /--ebobo-local-flow:none/);
+});

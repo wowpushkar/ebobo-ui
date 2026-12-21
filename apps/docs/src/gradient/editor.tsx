@@ -3,7 +3,7 @@ import { Button, Badge, Switch, EboboProvider, meshPalette, type MeshSettings } 
 import { Check, Sun, Moon, Copy, CodeXml, X, RotateCcw, TriangleAlert, Shuffle, Undo } from "@ebobo/ui/icons"
 import { meshImage, meshSpots, defaultMesh, normalizeMesh } from "@ebobo/tokens"
 import { LockKeyhole, LockKeyholeOpen, Download } from "lucide-react"
-import logo from "../../../../assets/ebobo-ui-logo.svg?raw"
+import logo from "../../../../assets/ebobo-ui-logo-compact.svg?raw"
 import "@ebobo/ui/styles.css"
 import "./style.css"
 

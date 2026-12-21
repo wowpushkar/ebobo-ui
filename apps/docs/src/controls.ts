@@ -5,6 +5,10 @@ export type Playground = { fields: Fields; template: string };
 
 export const inputTypeOnly: Record<string, string> = { phoneMask: "tel", passwordToggle: "password" };
 
+export function usesPalette(variant: Value) {
+  return variant === "soft" || variant === "solid";
+}
+
 export const inputExamples: Record<string, { label: string; placeholder?: string; autoComplete?: string; name?: string }> = {
   email: { label: "Рабочая почта", placeholder: "name@example.org", autoComplete: "email" },
   text: { label: "Имя и фамилия", placeholder: "Анна Петрова", autoComplete: "name", name: "name" },
@@ -48,6 +52,7 @@ export function choices(field: Fields[string]): readonly Value[] {
 
 // Substitute literal props in the public example, never evaluate user input.
 export function exampleCode(template: string, values: Values) {
+  if (values.color && !usesPalette(values.variant)) template = template.replace(" color={args.color}", "");
   if (values.inputLabel) {
     template = template.replace("{args.inputLabel}", String(values.inputLabel));
     template = template.replace(/\s+[\w-]+=\{args\.(\w+)\}/g, (attr, key) =>

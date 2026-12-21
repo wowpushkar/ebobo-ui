@@ -33,7 +33,7 @@ test("scoped themes render their own palette, ink and primary shadow without cha
     assert.match(html, /--ebobo-shadow-primary/);
     if ("mesh" in palette) {
       assert.match(html, /--primary-foreground:#000000/);
-      assert.ok(html.includes("--ebobo-mesh-overlay:" + palette.hoverOverlay));
+      assert.ok(html.includes("--ebobo-button-overlay:" + palette.hoverOverlay));
       assert.match(html, /hover:inset-shadow-/);
       for (const color of ["sky", "lavender", "peach", "pink", "vanilla"]) assert.ok(html.includes("--ebobo-mesh-" + color));
     } else assert.match(html, /--ebobo-primary-image:initial/);
@@ -140,10 +140,13 @@ test("saved edits are sparse, validated and preserved across theme changes", () 
 test("mesh hover follows the theme and fill without changing the saved spot colors", () => {
   const mesh = { sky: { x: 25 }, hover: "shade" };
   assert.deepEqual(resolveThemeSettings({ mesh }).mesh, mesh);
-  assert.deepEqual(normalizeMesh({ ...mesh, hover: "flow" }), { sky: { x: 25 } });
+  assert.deepEqual(normalizeMesh({ ...mesh, hover: "lighten" }), { sky: { x: 25 } });
   assert.equal(normalizeMesh({ hover: "unknown" }), undefined);
   const scope = (props) => render(h(EboboProvider, { scoped: true, theme: "vanilla-pizda", ...props }, h(Button)));
-  assert.match(scope({}), /--ebobo-mesh-flow:&quot;&quot;/);
+  assert.match(scope({}), /--ebobo-mesh-flow:none/);
+  assert.match(scope({ mesh: { hover: "flow" } }), /--ebobo-mesh-flow:&quot;&quot;/);
+  assert.match(scope({ mesh: { hover: "darken" } }), /--ebobo-button-overlay:0 0 0 100vmax rgb\(0 0 0/);
+  assert.equal(scope({ mesh: { hover: "darken" } }), scope({ mesh: { hover: "shade" } }));
   assert.match(scope({ mesh }), /--ebobo-mesh-flow:none/);
   assert.match(scope({ buttonGradient: false }), /--ebobo-button-flow:none/);
   assert.match(scope({ accent: "#2266ff" }), /--ebobo-mesh-flow:none/);

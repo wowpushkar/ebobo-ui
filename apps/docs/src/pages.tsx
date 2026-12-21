@@ -3,6 +3,7 @@ import { href } from "./links";
 import { useState, type ComponentType } from "react";
 import { Preview } from "./playground";
 import { Changelog } from "./changelog-page";
+import { Palette } from "./palette";
 import { ArrowDown, Check, CodeXml } from "@ebobo/ui/icons";
 import {
   Button,
@@ -55,6 +56,7 @@ export function Catalog() {
 function TokenSamples({ id }: { id: string }) {
   const { copied, copy, error } = useCopy();
   const { iconPack, iconStroke } = useIconSettings();
+  if (id === "palette") return <Palette />;
   if (id === "icons")
     return (
       <div className="flex flex-wrap items-center gap-3 rounded-xl border p-4">
@@ -275,6 +277,11 @@ export function ComponentPage({ page, example, project }: { page: Page; example:
   return (
     <>
       <Preview slug={page.slug} example={example} project={project} />
+      {page.slug === "badge" && (
+        <a className="mt-4 inline-block text-sm underline underline-offset-4" href={href("/docs/tokens") + "#palette"}>
+          Открыть палитру оттенков
+        </a>
+      )}
       {example.demos?.map(demo => <AdditionalExample key={demo.id} slug={page.slug} demo={demo} />)}
       <Heading id="usage">Использование</Heading>
       <p className="mb-4 leading-7">

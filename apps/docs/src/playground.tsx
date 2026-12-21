@@ -7,7 +7,7 @@ import { ChevronUp, CodeXml, RotateCcw } from "@ebobo/ui/icons";
 import { iconPacks, themes } from "@ebobo/tokens";
 import playgrounds from "virtual:playgrounds";
 import { type Example } from "./catalog";
-import { choices, exampleCode, initialValues, inputTypeOnly, sampleValues, type Value, type Values, type Fields } from "./controls";
+import { choices, exampleCode, initialValues, inputTypeOnly, sampleValues, usesPalette, type Value, type Values, type Fields } from "./controls";
 import { CopyCode } from "./ui";
 
 type Configured = ComponentType<{ args: Values; prefix: string }>;
@@ -55,6 +55,22 @@ function Controls({ fields, values, update, compare }: {
       {visible.map(([key, field]) => {
         const label = title[key] ?? key;
         const value = values[key];
+        if (key === "color") {
+          return (
+            <div key={key} className="grid flex-[2_1_16rem] gap-1.5" role="group" aria-label="Цвет метки">
+              <span className="text-xs">color · {value}</span>
+              <div className="flex flex-wrap gap-1">
+                {choices(field).map(option => (
+                  <button type="button" key={String(option)} title={String(option)} aria-label={String(option)}
+                    aria-pressed={option === value} onClick={() => update(key, option)}
+                    className="grid h-8 min-w-6 flex-1 place-content-center rounded-md aria-pressed:ring-1 aria-pressed:ring-foreground">
+                    <span className="size-5 rounded-full" style={{ backgroundColor: `var(--ebobo-${option}-500)` }} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        }
         if (typeof field === "boolean") {
           return (
             <Label key={key} className="h-8 text-xs">
@@ -118,10 +134,11 @@ export function Preview({ slug, example, project }: { slug: string; example: Exa
   const comparing = mode === "variants";
   const axes = Object.keys(fields).filter((name) => choices(fields[name]).length > 1 &&
     (!inputTypeOnly[name] || values.type === inputTypeOnly[name]) && (name !== "readOnly" || values.type !== "file"));
-  const first = ["variant", "size", "type", "orientation"].find((name) => axes.includes(name)) ?? axes[0];
+  const first = ["color", "variant", "size", "type", "orientation"].find((name) => axes.includes(name)) ?? axes[0];
   const [axis, setAxis] = useState(first);
   const primary = values.variant === "primary" || (comparing && axis === "variant");
   const visible = { ...fields };
+  if (slug === "badge" && !usesPalette(values.variant) && !(comparing && axis === "variant")) delete visible.color;
   if (slug === "input" && (values.placeholder === null || (comparing && axis === "type"))) delete visible.placeholder;
   if (slug === "input" && !(comparing && axis === "type")) {
     for (const [name, type] of Object.entries(inputTypeOnly)) {
@@ -147,6 +164,7 @@ export function Preview({ slug, example, project }: { slug: string; example: Exa
   }
   function update(name: string, value: Value) {
     setValues((old) => sampleValues(slug, old, name, value));
+    if (slug === "badge" && name === "variant" && !usesPalette(value)) setAxis("variant");
     if (name === "variant" && value !== "primary" && axis === "fill") setAxis(first);
     if (name === "type" && inputTypeOnly[axis] && value !== inputTypeOnly[axis]) setAxis(first);
     if (name === "type" && value === "file" && axis === "readOnly") setAxis(first);
@@ -209,7 +227,10 @@ export function Preview({ slug, example, project }: { slug: string; example: Exa
           <Label className="grid min-w-0 gap-1.5 text-xs text-muted-foreground">
             Сравнить по
             <Options label="Сравнить по" options={axes.filter((id) => id in visible)} value={axis}
-              onChange={(v) => setAxis(String(v))} />
+              onChange={(v) => {
+                if (slug === "badge" && v === "color" && !usesPalette(values.variant)) update("variant", "soft");
+                setAxis(String(v));
+              }} />
           </Label>
         )}
       </div>

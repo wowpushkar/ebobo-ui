@@ -38,7 +38,7 @@ function luminance(rgb: number[]) {
 function accentInk(hex: string) {
   const rgb = [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16) / 255);
   const darkText = luminance(rgb) > 0.179;
-  // Limit only the gradient stop that moves toward the text colour.
+  // Limit the gradient stop and the hover tint that move toward the text colour.
   let amount = 14;
   while (amount > 0) {
     const stop = rgb.map((v) => v + ((darkText ? 0 : 1) - v) * amount / 100);
@@ -49,7 +49,8 @@ function accentInk(hex: string) {
     foreground: darkText ? "#000000" : "#ffffff",
     highlight: darkText ? "14%" : amount + "%",
     shade: darkText ? amount + "%" : "14%",
-    hover: darkText ? "white" : "black",
+    lighten: darkText ? 10 : Math.min(amount, 10),
+    darken: darkText ? Math.min(amount, 10) : 10,
   };
 }
 
@@ -68,7 +69,7 @@ export type EboboProviderProps = IconSettings & {
   mesh?: MeshSettings;
   /** Overrides the system font stack for the current document. */
   fontFamily?: string;
-  /** Base radius as a CSS length, such as 0.75rem. */
+  /** Base radius as a CSS length. Defaults to 16px. */
   radius?: string;
 };
 
@@ -82,22 +83,28 @@ function themeProperties(name: ThemeName, resolved: ResolvedTheme, accent?: stri
   const ink = mesh?.ink[resolved] ?? `color-mix(in srgb, ${accentColor} 55%, ${resolved === "dark" ? "#fff" : "#000"})`;
   const button = accentInk(accentColor);
   const foreground = mesh?.foreground ?? button.foreground;
+  // At pure white or black the fill cannot move further. Give the edge a soft highlight.
+  const lighten = mesh?.hoverOverlay ?? (`0 0 0 100vmax rgb(255 255 255 / ${button.lighten}%)` +
+    (accentColor === "#ffffff" ? ", 0 0 8px rgb(255 255 255 / 24%)" : ""));
+  const darken = `0 0 0 100vmax rgb(0 0 0 / ${button.darken}%)` +
+    (accentColor === "#000000" ? ", 0 2px 6px rgb(0 0 0 / 16%)" : "");
+  const shade = motion?.hover === "shade" || motion?.hover === "darken";
   return {
     "--primary": accentColor,
     "--primary-foreground": foreground,
-    "--ebobo-button-hover-ink": name === "monochrome" && !accent ? "var(--background)" : button.hover,
+    "--ebobo-button-lighten": lighten,
+    "--ebobo-button-darken": darken,
     "--ebobo-button-highlight": button.highlight,
     "--ebobo-switch-shadow": name === "vanilla-pizda" ? "0 0 #0000" : "initial",
     "--ebobo-switch-ring": name === "vanilla-pizda" ? "0px" : "initial",
     "--ebobo-switch-thumb": name === "vanilla-pizda" ? "#ffffff" : "initial",
     "--ebobo-switch-thumb-shadow": name === "vanilla-pizda" ? "0 1px 2px rgb(0 0 0 / 12%)" : "initial",
     // Only create the moving layer for a mesh fill. The tint remains the reduced-motion fallback.
-    "--ebobo-mesh-flow": mesh && motion?.hover !== "shade" && intensity > 0 ? '""' : "none",
+    "--ebobo-mesh-flow": mesh && motion?.hover === "flow" && intensity > 0 ? '""' : "none",
     "--ebobo-mesh-speed": String(motion?.speed ?? defaultMesh.speed),
     "--ebobo-mesh-intensity": String(intensity / 100),
     "--ebobo-button-flow": buttonGradient === false ? "none" : "var(--ebobo-mesh-flow)",
-    "--ebobo-mesh-overlay": mesh?.hoverOverlay ?? "0 0 #0000",
-    "--ebobo-button-overlay": buttonGradient === false ? "0 0 #0000" : "var(--ebobo-mesh-overlay)",
+    "--ebobo-button-overlay": shade ? darken : lighten,
     "--ebobo-button-shade": button.shade,
     "--ebobo-primary-image": mesh && settings ? meshImage(settings) : mesh?.mesh,
     "--ebobo-primary-ink": mesh?.ink[resolved],

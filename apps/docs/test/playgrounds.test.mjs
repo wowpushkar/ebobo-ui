@@ -6,6 +6,16 @@ import ts from "typescript";
 import { playground } from "../server/playgrounds.ts";
 import { choices, exampleCode, initialValues, inputTypeOnly, sampleValues } from "../src/controls.ts";
 
+test("the Badge constructor emits color only for palette variants", () => {
+  const { fields, template } = playground("badge", "");
+  const initial = initialValues(fields);
+  assert.match(exampleCode(template, initial), /variant="soft" color="blue"/);
+  for (const variant of choices(fields.variant)) {
+    const code = exampleCode(template, { ...initial, color: "red", variant });
+    assert.equal(code.includes('color="red"'), ["solid", "soft"].includes(variant));
+  }
+});
+
 test("Input variants use matching labels, placeholders and autocomplete in the preview and copied TSX", () => {
   const source = readFileSync(new URL("../src/examples/input.tsx", import.meta.url), "utf8");
   const { fields, template } = playground("input", source);

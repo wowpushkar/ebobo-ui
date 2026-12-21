@@ -219,10 +219,10 @@ export function MeshEditor({ value, onChange, paletteHref }: EditorProps) {
           )}
           <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
             Ховер
-            <div role="group" aria-label="Ховер кнопки" className="flex rounded-lg bg-muted p-0.5">
-              {([["flow", "Перелив"], ["shade", "Затемнение"]] as const).map(([hover, label]) => (
-                <button type="button" key={hover} aria-pressed={(value?.hover ?? defaultMesh.hover) === hover}
-                  className="h-7 rounded-md px-2 font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+            <div role="group" aria-label="Ховер кнопки" className="flex w-full rounded-lg bg-muted p-0.5">
+              {([["lighten", "Осветление"], ["darken", "Затемнение"], ["flow", "Перелив"]] as const).map(([hover, label]) => (
+                <button type="button" key={hover} aria-pressed={(value?.hover === "shade" ? "darken" : value?.hover ?? defaultMesh.hover) === hover}
+                  className="h-7 flex-1 rounded-md px-1 font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
                   onClick={() => onChange(normalizeMesh({ ...value, hover }))}>
                   {label}
                 </button>

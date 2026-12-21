@@ -7,6 +7,12 @@ const ui = resolve(import.meta.dirname, "../../../packages/ui/src");
 export const exampleDir = resolve(import.meta.dirname, "../src/examples");
 
 const demos: Record<string, Omit<Demo, "code">[]> = {
+  button: [
+    { id: "hover", title: "При наведении", text: "Сравни осветление (lighten) и затемнение (darken). Свойство hover у кнопки имеет приоритет над настройками градиента. Без него кнопка наследует эффект темы." },
+  ],
+  badge: [
+    { id: "colors", title: "Цвета статусов", text: "Передай color без variant, чтобы получить мягкую заливку с тонкой обводкой (soft). Для сплошной заливки выбери solid. Оба варианта без color используют gray. Остальные варианты сохраняют цвета темы." },
+  ],
   input: [
     { id: "password", title: "Видимость пароля", text: "Нажми на глаз, чтобы показать или скрыть введённый пароль. Кнопка появляется при type=\"password\". Чтобы убрать её, передай passwordToggle={false}." },
     { id: "autofill", title: "Автозаполнение", text: "Выбери сохранённый контакт в подсказках браузера или введи данные вручную. Маска phone-ru принимает номера с +7, с 8 или без кода страны. Для других стран убери свойство mask." },

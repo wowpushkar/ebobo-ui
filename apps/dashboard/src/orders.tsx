@@ -20,8 +20,10 @@ const pageSize = 6;
 const statusOptions = statusKeys.map((value) => ({ value, label: statuses[value].label }));
 const emptyDraft: Draft = { customer: "", channel: channels[0], status: "fresh", amount: 0, date: snapshotDate, note: "" };
 
+const statusColors = { done: "green", progress: "blue", fresh: "purple", canceled: "red" } as const;
+
 export function StatusBadge({ status }: { status: Status }) {
-  return <Badge variant={status === "canceled" ? "destructive" : "secondary"} className="order-status" data-status={status}>
+  return <Badge color={statusColors[status]} className="order-status" data-status={status}>
     <span aria-hidden="true" />{statuses[status].label}
   </Badge>;
 }

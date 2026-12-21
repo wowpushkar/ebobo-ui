@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button, Checkbox, Label, Progress, Slider, Switch, ThemePicker } from "@ebobo/ui";
 import { ArrowRight, ArrowUpRight, Check, Copy, Download, RotateCcw } from "@ebobo/ui/icons";
-import mark from "../../../assets/ebobo-ui-logo.svg?raw";
+import mark from "../../../assets/ebobo-ui-logo-compact.svg?raw";
 import { archive, install, repo, version } from "./access";
 import { defaults, type Appearance } from "./appearance";
 import { components } from "./catalog";

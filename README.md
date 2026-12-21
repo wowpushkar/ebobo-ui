@@ -20,7 +20,7 @@ Ebobo UI работает с React 19 и TypeScript. В наборе 64 семе
 npm install ebobo-ui
 ```
 
-Можно также установить [архив релиза](https://denpushkar.ru/ebobo-ui/ebobo-ui-0.5.0.tgz) командой `npm install ./ebobo-ui-0.5.0.tgz`.
+Можно также установить [архив релиза](https://denpushkar.ru/ebobo-ui/ebobo-ui-0.6.0.tgz) командой `npm install ./ebobo-ui-0.6.0.tgz`.
 
 ```tsx
 import { Button, EboboProvider } from "ebobo-ui";
@@ -47,11 +47,11 @@ export function App() {
 
 Для отдельного блока используй `<EboboProvider scoped theme="vanilla-pizda">`. Тему блока наследуют и всплывающие меню. В [редакторе градиента](https://denpushkar.ru/ebobo-ui/docs/theming/#settings) выбери vanilla-pizda, перетащи пятна и настрой их размер и цвет. Скопируй код провайдера со свойством `mesh`. Для каждого пятна доступны `color`, `x`, `y` и `size` в процентах. Для фона — `start`, `pink`, `end`, угол `angle` в градусах и позиция среднего цвета `stop` в процентах.
 
-В редакторе градиента выбери ховер основной кнопки. По умолчанию включён «Перелив» (`mesh.hover = "flow"`). Для статического затемнения задай `mesh={{ hover: "shade" }}`. Скорость `mesh.speed` от 0,25× до 3× меняет длительность цикла. При 1× цикл длится 4,8 с. Интенсивность `mesh.intensity` от 0 до 200% задаёт размах движения пятен. Исходный размах — 100%. При 0% или уменьшении движения в ОС остаётся статичное затемнение.
+В редакторе градиента выбери ховер основной кнопки. По умолчанию кнопки светлеют. Для затемнения задай `mesh={{ hover: "darken" }}`, для перелива — `mesh={{ hover: "flow" }}`. Скорость `mesh.speed` от 0,25× до 3× меняет длительность цикла. При 1× цикл длится 4,8 с. Интенсивность `mesh.intensity` от 0 до 200% задаёт размах движения пятен. Исходный размах — 100%. При 0% или уменьшении движения в ОС остаётся осветление.
 
 ```tsx
 <EboboProvider theme="vanilla-pizda" mesh={{
-  speed: 1.5, intensity: 80,
+  hover: "flow", speed: 1.5, intensity: 80,
   sky: { x: 15, y: 25, size: 125, color: "#bce7ff" },
   base: { pink: "#ffc4df", angle: 115 },
 }}>
@@ -68,7 +68,21 @@ export function App() {
 
 `ebobo-ui/tokens` предоставляет семантические CSS-переменные, типизированные значения и экспорт `ebobo-ui/tokens.json`.
 
+### Палитра и статусы
+
+В [палитре](https://denpushkar.ru/ebobo-ui/docs/tokens/#palette) 10 цветов по 11 оттенков. Например, `palette.green[700]` из `ebobo-ui/tokens` соответствует `var(--ebobo-green-700)`. Оттенки постоянны, а [Badge](https://denpushkar.ru/ebobo-ui/docs/components/badge/#colors) подбирает фон, обводку и текст для светлого и тёмного режима.
+
+```tsx
+<Badge color="green">Оплачено</Badge>
+<Badge variant="soft" color="blue">В работе</Badge>
+<Badge variant="solid" color="red">Ошибка</Badge>
+```
+
+Свойство `color` без `variant` включает `soft`. Без цвета `soft` и `solid` используют `gray`. Обычный `<Badge>` по-прежнему использует акцент темы.
+
 ## Кнопки и переключатели
+
+У всех тем базовый радиус 16 px. Для проекта его можно изменить через `<EboboProvider radius="8px">`. У отдельных кнопок `hover="lighten"` включает осветление, а `hover="darken"` — затемнение. Без этого свойства кнопка наследует настройку темы.
 
 `<Button />` и `<Button variant="primary" />` задают основную кнопку. Прежнее имя `variant="default"` поддерживается для совместимости. Основная кнопка наследует заливку темы. Токен `controlShadows.primary` по умолчанию использует ту же тень `shadow-xs`, что и `outline`.
 
@@ -129,7 +143,7 @@ export function Report() {
 Установи Node.js 24 с npm. MCP-клиент сам запускает локальный сервер, который отдаёт встроенные примеры и свойства компонентов. Секреты и доступ к репозиторию не нужны.
 
 ```sh
-codex mcp add ebobo-ui -- npx -y ebobo-ui@0.5.0 mcp
+codex mcp add ebobo-ui -- npx -y ebobo-ui@0.6.0 mcp
 codex mcp list
 ```
 

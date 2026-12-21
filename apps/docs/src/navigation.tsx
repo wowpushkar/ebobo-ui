@@ -25,7 +25,7 @@ import {
   SheetTrigger,
   useEboboTheme,
 } from "@ebobo/ui";
-import logo from "../../../assets/ebobo-ui-logo.svg";
+import logo from "../../../assets/ebobo-ui-logo-compact.svg";
 import { components, guides, index, latest, sections, type Page, type Section } from "./catalog";
 import { Settings, type Appearance } from "./appearance";
 

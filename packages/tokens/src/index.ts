@@ -6,7 +6,7 @@ type Spot = { color: string; x: number; y: number; size: number };
 type MeshBase = { start: string; pink: string; end: string; angle: number; stop: number };
 export type MeshSettings = Partial<Record<MeshSpot, Partial<Spot>>> & {
   base?: Partial<MeshBase>;
-  hover?: "flow" | "shade";
+  hover?: "lighten" | "darken" | "flow" | "shade";
   /** Playback multiplier for the 4.8 second flow cycle. */
   speed?: number;
   /** Travel of the moving layers, as a percentage of the original motion. */
@@ -14,7 +14,7 @@ export type MeshSettings = Partial<Record<MeshSpot, Partial<Spot>>> & {
 };
 
 export const defaultMesh = {
-  hover: "flow", speed: 1, intensity: 100,
+  hover: "lighten", speed: 1, intensity: 100,
   sky: { color: "#c8ecff", x: 2, y: 0, size: 100 },
   lavender: { color: "#b5a4fc", x: 97, y: 0, size: 100 },
   vanilla: { color: "#fff8c7", x: 26, y: 110, size: 100 },
@@ -37,7 +37,7 @@ function meshNumber(key: keyof typeof meshBounds, value: number) {
 export function normalizeMesh(input?: MeshSettings): MeshSettings | undefined {
   if (!input) return;
   const result: MeshSettings = {};
-  if (input.hover === "shade") result.hover = "shade";
+  if (input.hover === "flow" || input.hover === "darken" || input.hover === "shade") result.hover = input.hover;
   for (const key of ["speed", "intensity"] as const) {
     const value = input[key];
     if (typeof value !== "number" || !Number.isFinite(value)) continue;
@@ -93,7 +93,7 @@ export const themes = {
   "vanilla-pizda": {
     mode: "light", light: "#ffc9da", dark: "#ffc9da", mesh: meshImage(),
     foreground: "#000000", ink: { light: "#794066", dark: "#ffc9da" },
-    hoverOverlay: "0 0 0 100vmax rgb(91 33 126 / 10%)",
+    hoverOverlay: "0 0 0 100vmax rgb(255 255 255 / 20%)",
   },
 } as const;
 export type ThemeName = keyof typeof themes;
@@ -108,6 +108,52 @@ export function resolveTheme(selection: ThemeSelection | Theme = "monochrome") {
   }
   return { name: selection, mode: themes[selection].mode };
 }
+
+// Raw swatches stay fixed across themes. Components choose shades for their surface.
+export const palette = {
+  gray: {
+    50: "#F7F8F9", 100: "#EFF1F4", 200: "#DDE1E6", 300: "#C2C8D1", 400: "#959DAA", 500: "#6B7382",
+    600: "#505968", 700: "#3D4655", 800: "#29313E", 900: "#1B2230", 950: "#10151E",
+  },
+  red: {
+    50: "#FFF2F1", 100: "#FFE2DF", 200: "#FFBFBA", 300: "#FF9891", 400: "#FA665F", 500: "#E94342",
+    600: "#C72B30", 700: "#A51F29", 800: "#871D25", 900: "#701D25", 950: "#410C13",
+  },
+  orange: {
+    50: "#FFF5ED", 100: "#FFE8D3", 200: "#FFCCA6", 300: "#FFA46A", 400: "#FA7E36", 500: "#EB5C19",
+    600: "#CE410D", 700: "#A7320E", 800: "#872B12", 900: "#6D2612", 950: "#3C1106",
+  },
+  yellow: {
+    50: "#FFFAE5", 100: "#FEF2BF", 200: "#FBE38A", 300: "#F8CC45", 400: "#F5B814", 500: "#DE9805",
+    600: "#B56E02", 700: "#8B4E06", 800: "#713C0D", 900: "#5F3210", 950: "#361A05",
+  },
+  green: {
+    50: "#ECFBF1", 100: "#D4F6DF", 200: "#A6E8BF", 300: "#71D89D", 400: "#3AC17B", 500: "#19A865",
+    600: "#09874D", 700: "#086B40", 800: "#095535", 900: "#0A462D", 950: "#052A1C",
+  },
+  teal: {
+    50: "#EAFBF8", 100: "#CCF5EE", 200: "#96E8DC", 300: "#5BD6C7", 400: "#27BBAF", 500: "#0DA196",
+    600: "#067E78", 700: "#08655F", 800: "#0B514F", 900: "#0B4442", 950: "#052827",
+  },
+  cyan: {
+    50: "#ECFAFF", 100: "#CDF3FE", 200: "#9DE6FB", 300: "#5FD3F6", 400: "#22BCE7", 500: "#089BCB",
+    600: "#057CA9", 700: "#065F85", 800: "#0C4F6E", 900: "#0C425C", 950: "#05293C",
+  },
+  blue: {
+    50: "#EFF6FF", 100: "#DBEBFF", 200: "#B6D6FF", 300: "#87BBFF", 400: "#539BFF", 500: "#287BFA",
+    600: "#1461DF", 700: "#114CC2", 800: "#153F98", 900: "#193776", 950: "#0E2048",
+  },
+  purple: {
+    50: "#F6F2FF", 100: "#EEE5FF", 200: "#DBC9FF", 300: "#C2A4FF", 400: "#A57BFC", 500: "#8B54F6",
+    600: "#7435E3", 700: "#6026C1", 800: "#50239A", 900: "#431F7F", 950: "#28124F",
+  },
+  pink: {
+    50: "#FFF1F7", 100: "#FFDFEE", 200: "#FFBEDC", 300: "#FA92C5", 400: "#F260A8", 500: "#DE398C",
+    600: "#C42073", 700: "#9F145B", 800: "#83164C", 900: "#6B173F", 950: "#400823",
+  },
+} as const;
+export type PaletteColor = keyof typeof palette;
+export type PaletteShade = keyof (typeof palette)[PaletteColor];
 
 export const colors = {
   "light": {
@@ -187,7 +233,7 @@ export const font = {
 export const radii = {
   sm: "calc(var(--radius) - 4px)",
   md: "calc(var(--radius) - 2px)",
-  base: "0.625rem",
+  base: "16px",
   lg: "var(--radius)",
   xl: "calc(var(--radius) + 4px)",
   "2xl": "calc(var(--radius) + 8px)",
@@ -242,7 +288,7 @@ export function resolveIconSettings(value: { iconPack?: unknown; iconStroke?: un
 }
 
 export const tokens = {
-  style: styleName, themes, defaultMesh, colors, spacing, font, radii, controlHeights, controlShadows, buttonGradient, icons,
+  style: styleName, themes, defaultMesh, colors, palette, spacing, font, radii, controlHeights, controlShadows, buttonGradient, icons,
 } as const;
 
 export type Theme = keyof typeof colors | "system";

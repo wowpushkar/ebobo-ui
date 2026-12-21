@@ -16,6 +16,7 @@ export function useAppearance() {
   const [settings, setSettings] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) ?? "{}");
+      if (saved.radius === "1rem") saved.radius = "16px";
       return { ...defaults, ...saved, ...resolveThemeSettings(saved), ...resolveIconSettings(saved) } as typeof defaults;
     } catch {
       return defaults;
@@ -149,7 +150,7 @@ export function Settings({ appearance }: { appearance: Appearance }) {
                 ["0.25rem", "4 px"],
                 ["0.5rem", "8 px"],
                 ["0.625rem", "10 px"],
-                ["1rem", "16 px"],
+                ["16px", "16 px"],
               ],
             ],
             [

@@ -1,3 +1,4 @@
+import { palette } from "@ebobo/tokens";
 import { installation, mcp, website } from "./access.ts";
 import { changelog } from "./changelog.ts";
 import { descriptions } from "./descriptions.ts";
@@ -24,7 +25,7 @@ export const components: Page[] = descriptions.map(([slug, title, description]) 
   sections: [],
 }));
 
-export const latest = components.filter(({ slug }) => ["button", "switch", "icon", "slider"].includes(slug));
+export const latest = components.filter(({ slug }) => ["badge", "button", "switch", "icon", "slider"].includes(slug));
 export const index: Page = {
   slug: "components",
   title: "Компоненты",
@@ -97,8 +98,8 @@ export const guides: Page[] = [
       },
       {
         id: "mesh-hover",
-        title: "Перелив при наведении",
-        text: "В редакторе выбери «Перелив». Скорость меняет длительность цикла. При 1× цикл длится 4,8 секунды. Интенсивность задаёт размах движения пятен. Пока меняешь значения, смотри на кнопку «В корзину». При 0%, в режиме «Затемнение» или при уменьшении движения в ОС кнопка только затемняется.",
+        title: "Эффект при наведении",
+        text: "По умолчанию кнопки светлеют. В редакторе можно выбрать затемнение или перелив градиента. При 1× цикл длится 4,8 секунды. Интенсивность задаёт размах движения пятен. Пока меняешь значения, смотри на кнопку «В корзину». При 0% или уменьшении движения в ОС вместо перелива остаётся осветление.",
         code: `<EboboProvider theme="vanilla-pizda"
   mesh={{ hover: "flow", speed: 1.5, intensity: 80 }}>
   <Button>В корзину</Button>
@@ -107,10 +108,10 @@ export const guides: Page[] = [
       {
         id: "buttons",
         title: "Основная кнопка",
-        text: "Вариант primary наследует заливку темы. В vanilla-pizda это mesh-градиент, в остальных темах — сплошной цвет. Градиент можно включить через buttonGradient в EboboProvider и переопределить через gradient у отдельной кнопки.",
+        text: "Вариант primary наследует заливку темы. В vanilla-pizda это mesh-градиент, в остальных темах — сплошной цвет. Градиент можно включить через buttonGradient в EboboProvider и переопределить через gradient у отдельной кнопки. Свойство hover задаёт осветление или затемнение этой кнопки независимо от темы.",
         code: `<EboboProvider theme="blue-pidorok" buttonGradient>
   <Button variant="primary">Сохранить</Button>
-  <Button gradient={false}>Продолжить</Button>
+  <Button gradient={false} hover="darken">Продолжить</Button>
 </EboboProvider>`,
       },
       {
@@ -159,7 +160,7 @@ const Favorite = createIcon({
       {
         id: "font",
         title: "Шрифт и размеры",
-        text: "Передай CSS-стек в fontFamily. Файлы фирменного шрифта подключает приложение. Параметр radius задаёт базовый радиус в единицах CSS. В режиме compact основные поля и кнопки становятся ниже.",
+        text: "Передай CSS-стек в fontFamily. Файлы фирменного шрифта подключает приложение. Во всех темах базовый радиус равен 16 px. Параметр radius меняет его для всего проекта. В режиме compact основные поля и кнопки становятся ниже.",
       },
     ],
   },
@@ -171,14 +172,19 @@ const Favorite = createIcon({
       "Цвета, градиенты, шрифты и размеры Ebobo UI. Все три темы используют общие имена CSS-переменных.",
     sections: [
       {
+        id: "palette",
+        title: "Палитра",
+        text: "10 цветов по 11 оттенков. Выбери формат и нажми на образец, чтобы скопировать значение. Оттенки от 50 до 950 одинаковы во всех темах.",
+      },
+      {
         id: "colors",
-        title: "Цвета",
+        title: "Цвета темы",
         text: "Нажми на образец, чтобы скопировать CSS-переменную. Образцы показывают текущую тему.",
       },
       {
         id: "mesh-tokens",
         title: "Параметры градиента",
-        text: "В EboboProvider передай объект mesh. Свойство hover принимает flow (перелив по умолчанию) или shade (затемнение). Скорость speed от 0,25 до 3 с шагом 0,05, по умолчанию 1. Интенсивность intensity от 0 до 200 с шагом 1, по умолчанию 100. В CSS значение --ebobo-mesh-speed совпадает со speed, а --ebobo-mesh-intensity равно intensity / 100.",
+        text: "В EboboProvider передай объект mesh. Свойство hover принимает lighten (осветление по умолчанию), darken (затемнение) или flow (перелив). Прежнее значение shade тоже включает затемнение. Скорость speed от 0,25 до 3 с шагом 0,05, по умолчанию 1. Интенсивность intensity от 0 до 200 с шагом 1, по умолчанию 100. В CSS значение --ebobo-mesh-speed совпадает со speed, а --ebobo-mesh-intensity равно intensity / 100.",
         code: 'import { defaultMesh, meshBounds, type MeshSettings } from "ebobo-ui/tokens";',
         language: "ts",
       },
@@ -199,7 +205,7 @@ const Favorite = createIcon({
         id: "usage",
         title: "Подключение",
         text: "Стили библиотеки уже содержат токены. Отдельно их можно подключить из ebobo-ui/tokens.css. Значения доступны в ebobo-ui/tokens.json и в TypeScript.",
-        code: 'import { themes, colors, controlHeights, controlShadows, buttonGradient, font, icons, radii, spacing } from "ebobo-ui/tokens";',
+        code: 'import { themes, colors, palette, controlHeights, controlShadows, buttonGradient, font, icons, radii, spacing } from "ebobo-ui/tokens";\n\nconst paid = palette.green[700];',
         language: "ts",
       },
       {
@@ -229,6 +235,12 @@ export function pageMarkdown(page: Page, example?: Example) {
     for (const section of page.sections) {
       blocks.push("## " + section.title);
       if (section.text) blocks.push(section.text);
+      if (page.slug === "tokens" && section.id === "palette") {
+        blocks.push("CSS — var(--ebobo-blue-500). TypeScript — palette.blue[500].");
+        blocks.push(Object.entries(palette).map(([name, shades]) =>
+          "- " + name + " · " + Object.entries(shades).map(([step, hex]) => step + " " + hex).join(", ")
+        ).join("\n"));
+      }
       if (section.code)
         blocks.push(["```" + (section.language ?? "tsx"), section.code, "```"].join("\n"));
     }

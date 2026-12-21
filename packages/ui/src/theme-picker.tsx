@@ -64,7 +64,7 @@ export function ThemePicker({ value, onChange }: {
               {modes.map(([mode, label, Glyph]) => (
                 <button key={mode} type="button" title={label} aria-label={name + " · " + label}
                   aria-pressed={value.modes[name] === mode} onClick={() => choose(mode)}
-                  className="grid size-7 place-items-center rounded text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm">
+                  className="grid size-7 place-items-center rounded-sm text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm">
                   <Glyph size={15} />
                 </button>
               ))}

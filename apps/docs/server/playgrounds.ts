@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { palette } from "@ebobo/tokens";
 import { inputExamples, type Fields, type Playground } from "../src/controls.ts";
 
 const normal = ["default", "sm"];
@@ -21,7 +22,10 @@ const bindings: Record<string, Record<string, Fields>> = {
   "alert-dialog": { AlertDialogContent: { size: normal }, AlertDialogAction: { variant: variants, disabled: false } },
   attachment: { Attachment: { size: [...normal, "xs"], orientation, state: ["done", "idle", "uploading", "processing", "error"] }, AttachmentMedia: { variant: ["icon", "image"] } },
   avatar: { Avatar: { size: [...normal, "lg"] } },
-  badge: { Badge: { variant: ["default", ...variants.slice(1)] } },
+  badge: { Badge: {
+    variant: ["soft", "solid", "default", ...variants.slice(1)],
+    color: ["blue", ...Object.keys(palette).filter(name => name !== "blue")],
+  } },
   breadcrumb: { Breadcrumb: { dir: ["ltr", "rtl"] } },
   bubble: { Bubble: { variant: bubbles, align: ["end", "start"] } },
   "button-group": { ButtonGroup: { orientation }, Button: { variant: outline, size: sizes, disabled: false } },
@@ -90,7 +94,7 @@ const specimens: Record<string, string> = {
   bubble: specimen("Bubble, BubbleContent", '<Bubble className="w-full max-w-sm"><BubbleContent>{args.text}</BubbleContent></Bubble>'),
   button: specimen("Button", [
     "<Button",
-    "      variant={args.variant} size={args.size} disabled={args.disabled}",
+    "      variant={args.variant} size={args.size} hover={args.hover} disabled={args.disabled}",
     '      gradient={args.fill === "project" ? undefined : args.fill === "gradient"}',
     '      aria-label={args.size.startsWith("icon") ? args.text : undefined}',
     "    >",
@@ -122,7 +126,7 @@ const recipes: Record<string, [Fields, ...Substitution[]]> = {
   badge: [{ text: "В работе" }],
   breadcrumb: [{ text: "Заказы" }, ["Заказы", "{args.text}"]],
   bubble: [{ text: "Сколько заказов за неделю?" }],
-  button: [{ variant: variants, size: [...sizes, "icon", "icon-xs", "icon-sm", "icon-lg"], text: "Сохранить", fill: ["project", "solid", "gradient"], disabled: false }],
+  button: [{ variant: variants, size: [...sizes, "icon", "icon-xs", "icon-sm", "icon-lg"], text: "Сохранить", fill: ["project", "solid", "gradient"], hover: ["lighten", "darken"], disabled: false }],
   card: [{ title: "Выручка" }, ["Выручка", "{args.title}"]],
   carousel: [{ loop: false }, ["<Carousel ", "<Carousel opts={{ loop: args.loop }} "], ["<CarouselContent>", '<CarouselContent className={args.orientation === "vertical" ? "h-28" : undefined}>']],
   chart: [{ radius: [4, 0, 8, 16] }, ["[4, 4, 0, 0]", "[args.radius, args.radius, 0, 0]"]],
